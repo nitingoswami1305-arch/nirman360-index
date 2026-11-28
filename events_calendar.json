@@ -1,0 +1,9 @@
+{
+  "last_updated": "2026-11-28",
+  "note": "Har 90 din ke andar is list ko update karein (v4.0 P10 rule). Dates YYYY-MM-DD format mein rakhein.",
+  "events": [
+    { "date": "2026-12-04", "name": "RBI MPC Policy Decision" },
+    { "date": "2026-12-16", "name": "US FOMC Policy Decision" },
+    { "date": "2027-02-01", "name": "India Union Budget" }
+  ]
+}
