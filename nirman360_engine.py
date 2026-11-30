@@ -1,10 +1,9 @@
-
 #!/usr/bin/env python3
 """
-NIRMAN 360 Market Index — v4.0 Complete Automated Engine (All 10 Pillars + Telegram)
+NIRMAN 360 Market Index — v4.0 Complete Automated Engine (All 10 Pillars, Crash-Proof)
 Supports:
   python nirman360_engine.py --selftest   (runs v4.0 boundary unit tests)
-  python nirman360_engine.py              (runs live EOD collection -> reports/, data/, Telegram)
+  python nirman360_engine.py              (runs live EOD collection -> reports/ & data/)
 """
 
 from __future__ import annotations
@@ -56,8 +55,6 @@ PILLAR_NAMES = {
     "P7": "Liquidity & Volume", "P8": "Global & Macro",
     "P9": "Derivatives & Sentiment", "P10": "Events & Shock",
 }
-TIE_BREAK_ORDER = ["P1", "P2", "P4", "P7", "P3", "P5", "P6", "P8", "P9", "P10"]
-
 BANDS = [
     (80, 100, "Strong Bull Market", 85.0, 100.0),
     (65, 79, "Positive Market", 65.0, 85.0),
@@ -75,11 +72,6 @@ class PillarResult:
     exact_data: str
     reason: str
     warnings: List[str] = field(default_factory=list)
-
-
-# =============================================================================
-# Pure v4.0 Scoring Functions
-# =============================================================================
 
 
 def score_p1_trend(n50_c, n50_s20, n50_s50, n50_s200, n500_c, n500_s20, n500_s50, n500_s200, last_21) -> Tuple[int, str]:
@@ -247,11 +239,6 @@ def run_selftest():
     print("v4.0 boundary self-test PASSED")
 
 
-# =============================================================================
-# Data Helpers
-# =============================================================================
-
-
 class NSEClient:
     BASE = "https://www.nseindia.com"
 
@@ -313,45 +300,29 @@ def load_state() -> Dict[str, Any]:
     }
 
 
-def send_telegram(text: str) -> None:
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        return
-    try:
-        url = f"https://api.telegram.org/bot{token}/sendMessage"
-        # Split if > 4000 chars
-        for i in range(0, len(text), 4000):
-            requests.post(url, json={"chat_id": chat_id, "text": text[i:i+4000]}, timeout=15)
-    except Exception as e:
-        print(f"Telegram send warning: {e}")
-
-
-# =============================================================================
-# All 10 Pillar Collectors
-# =============================================================================
-
-
 def run_daily():
     now_ist = dt.datetime.now(IST)
     today = now_ist.date()
+    t_iso = today.isoformat()
     nse = NSEClient()
     state = load_state()
 
     # 1. Trading calendar check
     market_open = today.weekday() < 5
-    hol = nse.get_json("/api/holiday-master?type=trading")
-    if hol and isinstance(hol, dict):
-        t_str = today.strftime("%d-%b-%Y").lower()
-        for item in hol.get("CM", []):
-            if str(item.get("tradingDate", "")).strip().lower() == t_str:
-                market_open = False
+    try:
+        hol = nse.get_json("/api/holiday-master?type=trading")
+        if hol and isinstance(hol, dict):
+            t_str = today.strftime("%d-%b-%Y").lower()
+            for item in hol.get("CM", []):
+                if str(item.get("tradingDate", "")).strip().lower() == t_str:
+                    market_open = False
+    except Exception:
+        pass
 
     if not market_open:
         prev_md = state.get("prev_report_md") or "No previous report available."
         closed_md = f"# NIRMAN 360 Market Index ({RULE_VERSION}) — Market Closed\n\n* **As of:** {now_ist.strftime('%d-%b-%Y %H:%M IST')} | **Market:** Closed (Weekend/Holiday)\n\n{prev_md}"
         REPORT_MD_PATH.write_text(closed_md, encoding="utf-8")
-        send_telegram(closed_md)
         print("Market Closed.")
         return
 
@@ -361,96 +332,98 @@ def run_daily():
     # P1: Market Trend
     df50 = yf_hist("^NSEI", "2y")
     df500 = yf_hist("^CRSLDX", "2y")
-    nse_all = nse.get_json("/api/allIndices")
-    nse_n50 = nse_vix = None
-    if nse_all and isinstance(nse_all, dict):
-        for r in nse_all.get("data", []):
-            if r.get("index") == "NIFTY 50":
-                nse_n50 = float(r.get("last", 0) or 0)
-            elif r.get("index") == "INDIA VIX":
-                nse_vix = float(r.get("last", 0) or 0)
+    nse_n50 = None
+    try:
+        nse_all = nse.get_json("/api/allIndices")
+        if nse_all and isinstance(nse_all, dict):
+            for r in nse_all.get("data", []):
+                if r.get("index") == "NIFTY 50":
+                    nse_n50 = float(r.get("last", 0) or 0)
+    except Exception:
+        pass
 
     div_fail = False
-    n50_c = n50_s20 = n50_s200 = n500_c = n500_s200 = n50_1d_pct = n500_1d_pct = None
-    if df50 is not None and len(df50) >= 205 and df500 is not None and len(df500) >= 205:
-        c50, c500 = df50["Close"].astype(float), df500["Close"].astype(float)
-        n50_c, n500_c = float(c50.iloc[-1]), float(c500.iloc[-1])
-        n50_s20 = float(c50.tail(20).mean())
-        n50_s50 = float(c50.tail(50).mean())
-        n50_s200 = float(c50.tail(200).mean())
-        n500_s20 = float(c500.tail(20).mean())
-        n500_s50 = float(c500.tail(50).mean())
-        n500_s200 = float(c500.tail(200).mean())
-        n50_1d_pct = (n50_c / float(c50.iloc[-2]) - 1.0) * 100.0
-        n500_1d_pct = (n500_c / float(c500.iloc[-2]) - 1.0) * 100.0
-        if nse_n50 and abs(nse_n50 - n50_c) / nse_n50 > 0.005:
-            div_fail = True
-        p1_s, p1_r = score_p1_trend(n50_c, n50_s20, n50_s50, n50_s200, n500_c, n500_s20, n500_s50, n500_s200, c50.tail(21).tolist())
-        results["P1"] = PillarResult("P1", p1_s, 15, f"N50={n50_c:.2f} (SMA200 {n50_s200:.1f}), N500={n500_c:.2f}", p1_r)
-    else:
-        results["P1"] = PillarResult("P1", None, 15, "Nifty 50/500 200d series unavailable", "DATA MISSING")
+    n50_c = n50_s200 = n500_c = n500_s200 = n50_1d_pct = n500_1d_pct = None
+    try:
+        if df50 is not None and len(df50) >= 205 and df500 is not None and len(df500) >= 205:
+            c50, c500 = df50["Close"].astype(float), df500["Close"].astype(float)
+            n50_c, n500_c = float(c50.iloc[-1]), float(c500.iloc[-1])
+            n50_s20, n50_s50, n50_s200 = float(c50.tail(20).mean()), float(c50.tail(50).mean()), float(c50.tail(200).mean())
+            n500_s20, n500_s50, n500_s200 = float(c500.tail(20).mean()), float(c500.tail(50).mean()), float(c500.tail(200).mean())
+            n50_1d_pct = (n50_c / float(c50.iloc[-2]) - 1.0) * 100.0
+            n500_1d_pct = (n500_c / float(c500.iloc[-2]) - 1.0) * 100.0
+            if nse_n50 and abs(nse_n50 - n50_c) / nse_n50 > 0.005:
+                div_fail = True
+            p1_s, p1_r = score_p1_trend(n50_c, n50_s20, n50_s50, n50_s200, n500_c, n500_s20, n500_s50, n500_s200, c50.tail(21).tolist())
+            results["P1"] = PillarResult("P1", p1_s, 15, f"N50={n50_c:.2f} (SMA200 {n50_s200:.1f}), N500={n500_c:.2f}", p1_r)
+        else:
+            results["P1"] = PillarResult("P1", None, 15, "Nifty 50/500 200d series unavailable", "DATA MISSING")
+    except Exception as e:
+        results["P1"] = PillarResult("P1", None, 15, f"P1 error: {e}", "DATA MISSING")
 
     # P2: Market Breadth
-    pct50_val = None
-    raw_list = nse.get_bytes("https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv")
-    if raw_list:
-        syms = pd.read_csv(io.StringIO(raw_list.decode("utf-8", errors="ignore")))["Symbol"].dropna().astype(str).tolist()
-        frames = []
-        for i in range(0, len(syms), 100):
-            chunk = [f"{s}.NS" for s in syms[i:i+100]]
-            try:
-                raw = yf.download(chunk, period="15mo", auto_adjust=True, progress=False, threads=True)
-                if raw is not None and not raw.empty:
-                    frames.append(raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]])
-            except Exception:
-                continue
-        if frames:
-            closes = pd.concat(frames, axis=1)
-            closes = closes.loc[:, ~closes.columns.duplicated()].dropna(axis=1, how="all")
-            valid, excl = [], 0
-            idx_m = abs(n500_1d_pct or 0.0) / 100.0
-            for col in closes.columns:
-                s = closes[col].dropna()
-                if len(s) < 252 or (s <= 0).any():
-                    excl += 1
+    raw_list = None
+    try:
+        raw_list = nse.get_bytes("https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv")
+        if raw_list:
+            syms = pd.read_csv(io.StringIO(raw_list.decode("utf-8", errors="ignore")))["Symbol"].dropna().astype(str).tolist()
+            frames = []
+            for i in range(0, len(syms), 100):
+                chunk = [f"{s}.NS" for s in syms[i:i+100]]
+                try:
+                    raw = yf.download(chunk, period="15mo", auto_adjust=True, progress=False, threads=True)
+                    if raw is not None and not raw.empty:
+                        frames.append(raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]])
+                except Exception:
                     continue
-                last_m = abs(float(s.iloc[-1]) / float(s.iloc[-2]) - 1.0)
-                if last_m > 0.20 and idx_m < 0.05:
-                    excl += 1
-                    continue
-                if len(s) >= 3 and s.iloc[-1] == s.iloc[-2] == s.iloc[-3]:
-                    excl += 1
-                    continue
-                valid.append(col)
-            if len(valid) >= 0.90 * len(syms):
-                sub = closes[valid]
-                pct50_val = sum(1 for c in valid if sub[c].dropna().iloc[-1] > sub[c].dropna().tail(50).mean()) / len(valid) * 100.0
-                pct200_val = sum(1 for c in valid if sub[c].dropna().iloc[-1] > sub[c].dropna().tail(200).mean()) / len(valid) * 100.0
-                h5 = sum(int((sub[c].dropna().iloc[-5:] > sub[c].dropna().iloc[-257:-5].max()).sum()) for c in valid)
-                l5 = sum(int((sub[c].dropna().iloc[-5:] < sub[c].dropna().iloc[-257:-5].min()).sum()) for c in valid)
-                diffs = sub.diff().iloc[-5:]
-                adv5, dec5 = int((diffs > 0).sum().sum()), int((diffs < 0).sum().sum())
-                p2_s, p2_r = score_p2_breadth(pct50_val, pct200_val, h5, l5, adv5, dec5)
-                if results["P1"].score is not None and results["P1"].score >= 10 and pct50_val < 40:
-                    warnings.append("Narrow rally")
-                results["P2"] = PillarResult("P2", p2_s, 15, f"Valid={len(valid)}/{len(syms)} (excl {excl}), H5/L5={h5}/{l5}, Adv5/Dec5={adv5}/{dec5}", p2_r)
+            if frames:
+                closes = pd.concat(frames, axis=1)
+                closes = closes.loc[:, ~closes.columns.duplicated()].dropna(axis=1, how="all")
+                valid, excl = [], 0
+                idx_m = abs(n500_1d_pct or 0.0) / 100.0
+                for col in closes.columns:
+                    s = closes[col].dropna()
+                    if len(s) < 252 or (s <= 0).any():
+                        excl += 1
+                        continue
+                    last_m = abs(float(s.iloc[-1]) / float(s.iloc[-2]) - 1.0)
+                    if last_m > 0.20 and idx_m < 0.05:
+                        excl += 1
+                        continue
+                    if len(s) >= 3 and s.iloc[-1] == s.iloc[-2] == s.iloc[-3]:
+                        excl += 1
+                        continue
+                    valid.append(col)
+                if len(valid) >= 0.90 * len(syms):
+                    sub = closes[valid]
+                    pct50_val = sum(1 for c in valid if sub[c].dropna().iloc[-1] > sub[c].dropna().tail(50).mean()) / len(valid) * 100.0
+                    pct200_val = sum(1 for c in valid if sub[c].dropna().iloc[-1] > sub[c].dropna().tail(200).mean()) / len(valid) * 100.0
+                    h5 = sum(int((sub[c].dropna().iloc[-5:] > sub[c].dropna().iloc[-257:-5].max()).sum()) for c in valid)
+                    l5 = sum(int((sub[c].dropna().iloc[-5:] < sub[c].dropna().iloc[-257:-5].min()).sum()) for c in valid)
+                    diffs = sub.diff().iloc[-5:]
+                    adv5, dec5 = int((diffs > 0).sum().sum()), int((diffs < 0).sum().sum())
+                    p2_s, p2_r = score_p2_breadth(pct50_val, pct200_val, h5, l5, adv5, dec5)
+                    if results["P1"].score is not None and results["P1"].score >= 10 and pct50_val < 40:
+                        warnings.append("Narrow rally")
+                    results["P2"] = PillarResult("P2", p2_s, 15, f"Valid={len(valid)}/{len(syms)} (excl {excl}), H5/L5={h5}/{l5}, Adv5/Dec5={adv5}/{dec5}", p2_r)
+                else:
+                    results["P2"] = PillarResult("P2", None, 15, f"Valid {len(valid)} < 90% of {len(syms)}", "DATA MISSING")
             else:
-                results["P2"] = PillarResult("P2", None, 15, f"Valid {len(valid)} < 90% of {len(syms)}", "DATA MISSING")
+                results["P2"] = PillarResult("P2", None, 15, "Constituent download failed", "DATA MISSING")
         else:
-            results["P2"] = PillarResult("P2", None, 15, "Constituent download failed", "DATA MISSING")
-    else:
-        results["P2"] = PillarResult("P2", None, 15, "Nifty 500 list unavailable", "DATA MISSING")
+            results["P2"] = PillarResult("P2", None, 15, "Nifty 500 list unavailable", "DATA MISSING")
+    except Exception as e:
+        results["P2"] = PillarResult("P2", None, 15, f"P2 error: {e}", "DATA MISSING")
 
     # P3: Sector Strength (63-session RS vs Nifty 500)
-    off_tickers = {
-        "Bank": "^NSEBANK", "Auto": "^CNXAUTO", "Energy": "^CNXENERGY",
-        "Power": "NIFTY_POWER.NS", "Metal": "^CNXMETAL", "Realty": "^CNXREALTY",
-        "Infra": "^CNXINFRA", "PSE": "^CNXPSE", "Commodities": "^CNXCMDT", "ConsDur": "NIFTY_CONSR_DURBL.NS",
-    }
     try:
+        off_tickers = {
+            "Bank": "^NSEBANK", "Auto": "^CNXAUTO", "Energy": "^CNXENERGY",
+            "Power": "NIFTY_POWER.NS", "Metal": "^CNXMETAL", "Realty": "^CNXREALTY",
+            "Infra": "^CNXINFRA", "PSE": "^CNXPSE", "Commodities": "^CNXCMDT", "ConsDur": "NIFTY_CONSR_DURBL.NS",
+        }
         r63_n500 = (float(df500["Close"].iloc[-1]) / float(df500["Close"].iloc[-64]) - 1.0) * 100.0
-        n_off = 0
-        ok_off = 0
+        n_off = ok_off = 0
         for _, tk in off_tickers.items():
             d = yf_hist(tk, "6mo")
             if d is not None and len(d) >= 64:
@@ -469,184 +442,204 @@ def run_daily():
             results["P3"] = PillarResult("P3", p3_s, 12, f"Off={n_off}/{ok_off}, FMCG RS={rs_fmcg:+.1f}, Pharma RS={rs_pharma:+.1f}, IT RS={rs_it:+.1f}", p3_r)
         else:
             results["P3"] = PillarResult("P3", None, 12, "Sector 63d histories incomplete", "DATA MISSING")
-    except Exception:
-        results["P3"] = PillarResult("P3", None, 12, "Sector 63d fetch failed", "DATA MISSING")
+    except Exception as e:
+        results["P3"] = PillarResult("P3", None, 12, f"P3 error: {e}", "DATA MISSING")
 
     # P4: Volatility & Risk
-    dfvix = yf_hist("^INDIAVIX", "3mo")
     vix_lvl = vix_1d_pct = None
-    if dfvix is not None and len(dfvix) >= 6 and df50 is not None and len(df50) >= 11:
-        vc = dfvix["Close"].astype(float)
-        vix_lvl = float(vc.iloc[-1])
-        vix_1d_pct = (vix_lvl / float(vc.iloc[-2]) - 1.0) * 100.0
-        vix_5d = (vix_lvl / float(vc.iloc[-6]) - 1.0) * 100.0
-        c50 = df50["Close"].astype(float)
-        gaps = sum(1 for i in range(-10, 0) if abs(float(df50["Open"].iloc[i]) / float(c50.iloc[i - 1]) - 1.0) > 0.01)
-        falls = sum(1 for i in range(-10, 0) if (float(c50.iloc[i]) / float(c50.iloc[i - 1]) - 1.0) <= -0.015)
-        p4_s, p4_r = score_p4_volatility(vix_lvl, vix_5d, gaps, falls)
-        results["P4"] = PillarResult("P4", p4_s, 10, f"VIX={vix_lvl:.2f} (5d {vix_5d:+.1f}%), Gaps={gaps}, Falls={falls}", p4_r)
-    else:
-        results["P4"] = PillarResult("P4", None, 10, "VIX/Nifty 10d data unavailable", "DATA MISSING")
+    try:
+        dfvix = yf_hist("^INDIAVIX", "3mo")
+        if dfvix is not None and len(dfvix) >= 6 and df50 is not None and len(df50) >= 11:
+            vc = dfvix["Close"].astype(float)
+            vix_lvl = float(vc.iloc[-1])
+            vix_1d_pct = (vix_lvl / float(vc.iloc[-2]) - 1.0) * 100.0
+            vix_5d = (vix_lvl / float(vc.iloc[-6]) - 1.0) * 100.0
+            c50 = df50["Close"].astype(float)
+            gaps = sum(1 for i in range(-10, 0) if abs(float(df50["Open"].iloc[i]) / float(c50.iloc[i - 1]) - 1.0) > 0.01)
+            falls = sum(1 for i in range(-10, 0) if (float(c50.iloc[i]) / float(c50.iloc[i - 1]) - 1.0) <= -0.015)
+            p4_s, p4_r = score_p4_volatility(vix_lvl, vix_5d, gaps, falls)
+            results["P4"] = PillarResult("P4", p4_s, 10, f"VIX={vix_lvl:.2f} (5d {vix_5d:+.1f}%), Gaps={gaps}, Falls={falls}", p4_r)
+        else:
+            results["P4"] = PillarResult("P4", None, 10, "VIX/Nifty 10d data unavailable", "DATA MISSING")
+    except Exception as e:
+        results["P4"] = PillarResult("P4", None, 10, f"P4 error: {e}", "DATA MISSING")
 
-    # P5: FII & DII Flow (accumulated in fii_dii_history.csv + NSE participant OI)
-    fii_json = nse.get_json("/api/fiidiiTradeReact")
-    fii_today = dii_today = None
-    if fii_json and isinstance(fii_json, list):
-        for row in fii_json:
-            cat = str(row.get("category", "")).upper()
-            val = float(str(row.get("netValue", 0)).replace(",", ""))
-            if "FII" in cat or "FPI" in cat:
-                fii_today = val
-            elif "DII" in cat:
-                dii_today = val
-    hist_df = pd.read_csv(FLOW_HISTORY_PATH) if FLOW_HISTORY_PATH.exists() else pd.DataFrame(columns=["date", "fii", "dii"])
-    t_iso = today.isoformat()
-    if fii_today is not None and dii_today is not None and t_iso not in hist_df["date"].astype(str).values:
-        hist_df = pd.concat([hist_df, pd.DataFrame([{"date": t_iso, "fii": fii_today, "dii": dii_today}])], ignore_index=True)
-        hist_df.to_csv(FLOW_HISTORY_PATH, index=False)
+    # P5: FII & DII Flow (safe header detection + try/except)
+    try:
+        fii_json = nse.get_json("/api/fiidiiTradeReact")
+        fii_today = dii_today = None
+        if fii_json and isinstance(fii_json, list):
+            for row in fii_json:
+                cat = str(row.get("category", "")).upper()
+                raw_val = str(row.get("netValue", "")).replace(",", "").strip()
+                if not raw_val or raw_val == "-":
+                    continue
+                val = float(raw_val)
+                if "FII" in cat or "FPI" in cat:
+                    fii_today = val
+                elif "DII" in cat:
+                    dii_today = val
+        hist_df = pd.read_csv(FLOW_HISTORY_PATH) if FLOW_HISTORY_PATH.exists() else pd.DataFrame(columns=["date", "fii", "dii"])
+        if fii_today is not None and dii_today is not None and t_iso not in hist_df["date"].astype(str).values:
+            hist_df = pd.concat([hist_df, pd.DataFrame([{"date": t_iso, "fii": fii_today, "dii": dii_today}])], ignore_index=True)
+            hist_df.to_csv(FLOW_HISTORY_PATH, index=False)
 
-    dmy = today.strftime("%d%m%Y")
-    oi_bytes = nse.get_bytes(f"https://nsearchives.nseindia.com/content/nsccl/fao_participant_oi_{dmy}.csv")
-    fii_long_pct = None
-    if oi_bytes:
-        lines = oi_bytes.decode("utf-8", errors="ignore").splitlines()
-        start = 1 if lines and "Participant" not in lines[0] else 0
-        oi_df = pd.read_csv(io.StringIO("\n".join(lines[start:])))
-        oi_df.columns = [c.strip() for c in oi_df.columns]
-        f_row = oi_df[oi_df["Client Type"].astype(str).str.strip().str.upper() == "FII"]
-        if not f_row.empty:
-            lng = float(f_row["Future Index Long"].iloc[0])
-            sht = float(f_row["Future Index Short"].iloc[0])
-            if (lng + sht) > 0:
-                fii_long_pct = lng / (lng + sht) * 100.0
+        fii_long_pct = None
+        dmy = today.strftime("%d%m%Y")
+        oi_bytes = nse.get_bytes(f"https://nsearchives.nseindia.com/content/nsccl/fao_participant_oi_{dmy}.csv")
+        if oi_bytes:
+            lines = oi_bytes.decode("utf-8", errors="ignore").splitlines()
+            hdr_idx = next((i for i, l in enumerate(lines) if "Client Type" in l), None)
+            if hdr_idx is not None:
+                oi_df = pd.read_csv(io.StringIO("\n".join(lines[hdr_idx:])))
+                oi_df.columns = [c.strip() for c in oi_df.columns]
+                if "Client Type" in oi_df.columns and "Future Index Long" in oi_df.columns:
+                    f_row = oi_df[oi_df["Client Type"].astype(str).str.strip().str.upper() == "FII"]
+                    if not f_row.empty:
+                        lng = float(f_row["Future Index Long"].iloc[0])
+                        sht = float(f_row["Future Index Short"].iloc[0])
+                        if (lng + sht) > 0:
+                            fii_long_pct = lng / (lng + sht) * 100.0
 
-    if len(hist_df) >= 20 and fii_long_pct is not None:
-        f5, f20 = float(hist_df["fii"].tail(5).sum()), float(hist_df["fii"].tail(20).sum())
-        d5, d20 = float(hist_df["dii"].tail(5).sum()), float(hist_df["dii"].tail(20).sum())
-        p5_s, p5_r = score_p5_flows(f5, f20, d5, d20, fii_long_pct)
-        results["P5"] = PillarResult("P5", p5_s, 10, f"FII 5d/20d={f5:+.0f}/{f20:+.0f}, DII={d5:+.0f}/{d20:+.0f}, Long%={fii_long_pct:.1f}%", p5_r)
-    else:
-        results["P5"] = PillarResult("P5", None, 10, f"Flow history {len(hist_df)}/20d, Long%={fii_long_pct}", "DATA MISSING")
+        if len(hist_df) >= 20 and fii_long_pct is not None:
+            f5, f20 = float(hist_df["fii"].tail(5).sum()), float(hist_df["fii"].tail(20).sum())
+            d5, d20 = float(hist_df["dii"].tail(5).sum()), float(hist_df["dii"].tail(20).sum())
+            p5_s, p5_r = score_p5_flows(f5, f20, d5, d20, fii_long_pct)
+            results["P5"] = PillarResult("P5", p5_s, 10, f"FII 5d/20d={f5:+.0f}/{f20:+.0f}, DII={d5:+.0f}/{d20:+.0f}, Long%={fii_long_pct:.1f}%", p5_r)
+        else:
+            results["P5"] = PillarResult("P5", None, 10, f"Flow history {len(hist_df)}/20d, Long%={fii_long_pct}", "DATA MISSING")
+    except Exception as e:
+        results["P5"] = PillarResult("P5", None, 10, f"P5 error: {e}", "DATA MISSING")
 
     # P6: Valuation (weekly Friday / 10-day cache)
-    val_cache = json.loads(VALUATION_CACHE_PATH.read_text()) if VALUATION_CACHE_PATH.exists() else {}
-    if today.weekday() == 4 or not val_cache:
-        # Attempt NSE 5Y index P/E P/B fetch
-        try:
+    try:
+        val_cache = json.loads(VALUATION_CACHE_PATH.read_text(encoding="utf-8")) if VALUATION_CACHE_PATH.exists() else {}
+        if today.weekday() == 4 or not val_cache:
             frm = (today - dt.timedelta(days=365*5 + 10)).strftime("%d-%m-%Y")
             to = today.strftime("%d-%m-%Y")
             j50 = nse.get_json(f"/api/historical/indicesHistory?indexType=NIFTY%2050&from={frm}&to={to}")
             jm = nse.get_json(f"/api/historical/indicesHistory?indexType=NIFTY%20MIDCAP%20150&from={frm}&to={to}")
             js = nse.get_json(f"/api/historical/indicesHistory?indexType=NIFTY%20SMALLCAP%20250&from={frm}&to={to}")
             if j50 and jm and js:
-                r50 = pd.DataFrame(j50["data"]["indexCloseOnlineRecords"])
-                rm = pd.DataFrame(jm["data"]["indexCloseOnlineRecords"])
-                rs = pd.DataFrame(js["data"]["indexCloseOnlineRecords"])
-                pe50 = pd.to_numeric(r50["EOD_PE"], errors="coerce").dropna()
-                pb50 = pd.to_numeric(r50["EOD_PB"], errors="coerce").dropna()
-                pem = pd.to_numeric(rm["EOD_PE"], errors="coerce").dropna()
-                pes = pd.to_numeric(rs["EOD_PE"], errors="coerce").dropna()
-                if len(pe50) > 500 and len(pb50) > 500 and len(pem) > 500 and len(pes) > 500:
-                    val_cache = {
-                        "as_of": t_iso,
-                        "pe_pct": float((pe50 <= pe50.iloc[-1]).mean() * 100.0),
-                        "pb_pct": float((pb50 <= pb50.iloc[-1]).mean() * 100.0),
-                        "mid_r": float(pem.iloc[-1] / pem.median()),
-                        "small_r": float(pes.iloc[-1] / pes.median()),
-                    }
-                    VALUATION_CACHE_PATH.write_text(json.dumps(val_cache), encoding="utf-8")
-        except Exception:
-            pass
-
-    if val_cache and (today - dt.date.fromisoformat(val_cache["as_of"])).days <= 10:
-        p6_s, p6_r = score_p6_valuation(val_cache["pe_pct"], val_cache["pb_pct"], val_cache["mid_r"], val_cache["small_r"])
-        results["P6"] = PillarResult("P6", p6_s, 10, f"PE%={val_cache['pe_pct']:.1f}, PB%={val_cache['pb_pct']:.1f} (as of {val_cache['as_of']})", p6_r)
-    else:
-        results["P6"] = PillarResult("P6", None, 10, "5Y NSE P/E & P/B history unavailable/stale", "DATA MISSING")
+                r50 = pd.DataFrame(j50.get("data", {}).get("indexCloseOnlineRecords", []))
+                rm = pd.DataFrame(jm.get("data", {}).get("indexCloseOnlineRecords", []))
+                rs = pd.DataFrame(js.get("data", {}).get("indexCloseOnlineRecords", []))
+                if not r50.empty and not rm.empty and not rs.empty and "EOD_PE" in r50.columns:
+                    pe50 = pd.to_numeric(r50["EOD_PE"], errors="coerce").dropna()
+                    pb50 = pd.to_numeric(r50["EOD_PB"], errors="coerce").dropna()
+                    pem = pd.to_numeric(rm["EOD_PE"], errors="coerce").dropna()
+                    pes = pd.to_numeric(rs["EOD_PE"], errors="coerce").dropna()
+                    if len(pe50) > 500 and len(pb50) > 500 and len(pem) > 500 and len(pes) > 500:
+                        val_cache = {
+                            "as_of": t_iso,
+                            "pe_pct": float((pe50 <= pe50.iloc[-1]).mean() * 100.0),
+                            "pb_pct": float((pb50 <= pb50.iloc[-1]).mean() * 100.0),
+                            "mid_r": float(pem.iloc[-1] / pem.median()),
+                            "small_r": float(pes.iloc[-1] / pes.median()),
+                        }
+                        VALUATION_CACHE_PATH.write_text(json.dumps(val_cache), encoding="utf-8")
+        if val_cache and (today - dt.date.fromisoformat(val_cache["as_of"])).days <= 10:
+            p6_s, p6_r = score_p6_valuation(val_cache["pe_pct"], val_cache["pb_pct"], val_cache["mid_r"], val_cache["small_r"])
+            results["P6"] = PillarResult("P6", p6_s, 10, f"PE%={val_cache['pe_pct']:.1f}, PB%={val_cache['pb_pct']:.1f} (as of {val_cache['as_of']})", p6_r)
+        else:
+            results["P6"] = PillarResult("P6", None, 10, "5Y NSE P/E & P/B history unavailable/stale", "DATA MISSING")
+    except Exception as e:
+        results["P6"] = PillarResult("P6", None, 10, f"P6 error: {e}", "DATA MISSING")
 
     # P7: Liquidity & Volume (Bhavcopy TOTTRDVAL)
-    ymd = today.strftime("%Y%m%d")
-    bhav = nse.get_bytes(f"https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{ymd}_F_0000.csv.zip")
-    t_df = pd.read_csv(TURNOVER_HISTORY_PATH) if TURNOVER_HISTORY_PATH.exists() else pd.DataFrame(columns=["date", "turnover", "n50_ret"])
-    if bhav and raw_list and n50_1d_pct is not None:
-        try:
+    try:
+        ymd = today.strftime("%Y%m%d")
+        bhav = nse.get_bytes(f"https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{ymd}_F_0000.csv.zip")
+        t_df = pd.read_csv(TURNOVER_HISTORY_PATH) if TURNOVER_HISTORY_PATH.exists() else pd.DataFrame(columns=["date", "turnover", "n50_ret"])
+        if bhav and raw_list and n50_1d_pct is not None:
             with zipfile.ZipFile(io.BytesIO(bhav)) as zf:
                 bdf = pd.read_csv(zf.open(zf.namelist()[0]))
             n500_set = set(pd.read_csv(io.StringIO(raw_list.decode("utf-8", errors="ignore")))["Symbol"].astype(str))
             sym_col = "TckrSymb" if "TckrSymb" in bdf.columns else "SYMBOL"
             val_col = "TtlTrfVal" if "TtlTrfVal" in bdf.columns else "TOTTRDVAL"
-            tot_val = float(bdf[bdf[sym_col].isin(n500_set)][val_col].sum())
-            if t_iso not in t_df["date"].astype(str).values:
-                t_df = pd.concat([t_df, pd.DataFrame([{"date": t_iso, "turnover": tot_val, "n50_ret": n50_1d_pct}])], ignore_index=True)
-                t_df.to_csv(TURNOVER_HISTORY_PATH, index=False)
-        except Exception:
-            pass
-    if len(t_df) >= 26:
-        t5_t20 = float(t_df["turnover"].tail(5).mean()) / float(t_df["turnover"].tail(20).mean())
-        sub_t = t_df.tail(26).reset_index(drop=True)
-        d25 = sum(1 for i in range(1, len(sub_t)) if sub_t.loc[i, "n50_ret"] <= -0.25 and sub_t.loc[i, "turnover"] > sub_t.loc[i-1, "turnover"])
-        p7_s, p7_r = score_p7_liquidity(t5_t20, d25)
-        results["P7"] = PillarResult("P7", p7_s, 8, f"T5/T20={t5_t20:.2f}x, D25={d25}", p7_r)
-    else:
-        results["P7"] = PillarResult("P7", None, 8, f"Turnover history {len(t_df)}/26d accumulated", "DATA MISSING")
+            if sym_col in bdf.columns and val_col in bdf.columns:
+                tot_val = float(bdf[bdf[sym_col].isin(n500_set)][val_col].sum())
+                if t_iso not in t_df["date"].astype(str).values:
+                    t_df = pd.concat([t_df, pd.DataFrame([{"date": t_iso, "turnover": tot_val, "n50_ret": n50_1d_pct}])], ignore_index=True)
+                    t_df.to_csv(TURNOVER_HISTORY_PATH, index=False)
+        if len(t_df) >= 26:
+            t5_t20 = float(t_df["turnover"].tail(5).mean()) / float(t_df["turnover"].tail(20).mean())
+            sub_t = t_df.tail(26).reset_index(drop=True)
+            d25 = sum(1 for i in range(1, len(sub_t)) if sub_t.loc[i, "n50_ret"] <= -0.25 and sub_t.loc[i, "turnover"] > sub_t.loc[i-1, "turnover"])
+            p7_s, p7_r = score_p7_liquidity(t5_t20, d25)
+            results["P7"] = PillarResult("P7", p7_s, 8, f"T5/T20={t5_t20:.2f}x, D25={d25}", p7_r)
+        else:
+            results["P7"] = PillarResult("P7", None, 8, f"Turnover history {len(t_df)}/26d accumulated", "DATA MISSING")
+    except Exception as e:
+        results["P7"] = PillarResult("P7", None, 8, f"P7 error: {e}", "DATA MISSING")
 
     # P8: Global & Macro
-    sp, tnx, fx, br = yf_hist("^GSPC", "1mo"), yf_hist("^TNX", "1mo"), yf_hist("INR=X", "1mo"), yf_hist("BZ=F", "1mo")
     brent_1d_pct = None
-    if sp is not None and tnx is not None and fx is not None and br is not None and min(len(sp), len(tnx), len(fx), len(br)) >= 6:
-        sp5 = (float(sp["Close"].iloc[-1]) / float(sp["Close"].iloc[-6]) - 1.0) * 100.0
-        t5 = (float(tnx["Close"].iloc[-1]) - float(tnx["Close"].iloc[-6])) * 100.0
-        fx5 = (float(fx["Close"].iloc[-1]) / float(fx["Close"].iloc[-6]) - 1.0) * 100.0
-        br5 = (float(br["Close"].iloc[-1]) / float(br["Close"].iloc[-6]) - 1.0) * 100.0
-        brent_1d_pct = (float(br["Close"].iloc[-1]) / float(br["Close"].iloc[-2]) - 1.0) * 100.0
-        p8_s, p8_r = score_p8_global(sp5, t5, fx5, br5)
-        results["P8"] = PillarResult("P8", p8_s, 8, f"SPX {sp5:+.1f}%, US10Y {t5:+.0f}bps, INR {fx5:+.2f}%, Brent {br5:+.1f}%", p8_r)
-    else:
-        results["P8"] = PillarResult("P8", None, 8, "Global macro series unavailable", "DATA MISSING")
+    try:
+        sp, tnx, fx, br = yf_hist("^GSPC", "1mo"), yf_hist("^TNX", "1mo"), yf_hist("INR=X", "1mo"), yf_hist("BZ=F", "1mo")
+        if sp is not None and tnx is not None and fx is not None and br is not None and min(len(sp), len(tnx), len(fx), len(br)) >= 6:
+            sp5 = (float(sp["Close"].iloc[-1]) / float(sp["Close"].iloc[-6]) - 1.0) * 100.0
+            t5 = (float(tnx["Close"].iloc[-1]) - float(tnx["Close"].iloc[-6])) * 100.0
+            fx5 = (float(fx["Close"].iloc[-1]) / float(fx["Close"].iloc[-6]) - 1.0) * 100.0
+            br5 = (float(br["Close"].iloc[-1]) / float(br["Close"].iloc[-6]) - 1.0) * 100.0
+            brent_1d_pct = (float(br["Close"].iloc[-1]) / float(br["Close"].iloc[-2]) - 1.0) * 100.0
+            p8_s, p8_r = score_p8_global(sp5, t5, fx5, br5)
+            results["P8"] = PillarResult("P8", p8_s, 8, f"SPX {sp5:+.1f}%, US10Y {t5:+.0f}bps, INR {fx5:+.2f}%, Brent {br5:+.1f}%", p8_r)
+        else:
+            results["P8"] = PillarResult("P8", None, 8, "Global macro series unavailable", "DATA MISSING")
+    except Exception as e:
+        results["P8"] = PillarResult("P8", None, 8, f"P8 error: {e}", "DATA MISSING")
 
     # P9: Derivatives & Sentiment
-    oc = nse.get_json("/api/option-chain-indices?symbol=NIFTY")
-    if oc and n50_c:
-        recs = oc.get("records", {})
-        exps = recs.get("expiryDates", [])
-        t_exp = exps[1] if (exps and exps[0] == today.strftime("%d-%b-%Y") and len(exps) > 1) else (exps[0] if exps else None)
-        rows = [x for x in recs.get("data", []) if x.get("expiryDate") == t_exp]
-        ce_oi = sum(x.get("CE", {}).get("openInterest", 0) for x in rows)
-        pe_oi = sum(x.get("PE", {}).get("openInterest", 0) for x in rows)
-        if ce_oi > 0 and rows:
-            pcr = pe_oi / ce_oi
-            strikes = sorted({x["strikePrice"] for x in rows})
-            atm = min(strikes, key=lambda s: abs(s - n50_c))
-            idx = strikes.index(atm)
-            win = set(strikes[max(0, idx-5):idx+6])
-            pw = sum(x.get("PE", {}).get("changeinOpenInterest", 0) for x in rows if x["strikePrice"] in win)
-            cw = sum(x.get("CE", {}).get("changeinOpenInterest", 0) for x in rows if x["strikePrice"] in win)
-            p9_s, p9_w, p9_r = score_p9_derivatives(pcr, pw, cw)
-            warnings.extend(p9_w)
-            results["P9"] = PillarResult("P9", p9_s, 7, f"PCR={pcr:.2f} ({t_exp}), ATM={atm}, PW={pw:+,.0f}, CW={cw:+,.0f}", p9_r)
+    try:
+        oc = nse.get_json("/api/option-chain-indices?symbol=NIFTY")
+        if oc and isinstance(oc, dict) and n50_c:
+            recs = oc.get("records", {})
+            exps = recs.get("expiryDates", [])
+            t_exp = exps[1] if (exps and exps[0] == today.strftime("%d-%b-%Y") and len(exps) > 1) else (exps[0] if exps else None)
+            rows = [x for x in recs.get("data", []) if x.get("expiryDate") == t_exp]
+            ce_oi = sum((x.get("CE") or {}).get("openInterest", 0) or 0 for x in rows)
+            pe_oi = sum((x.get("PE") or {}).get("openInterest", 0) or 0 for x in rows)
+            if ce_oi > 0 and rows:
+                pcr = pe_oi / ce_oi
+                strikes = sorted({x["strikePrice"] for x in rows if "strikePrice" in x})
+                atm = min(strikes, key=lambda s: abs(s - n50_c))
+                idx = strikes.index(atm)
+                win = set(strikes[max(0, idx-5):idx+6])
+                pw = sum((x.get("PE") or {}).get("changeinOpenInterest", 0) or 0 for x in rows if x.get("strikePrice") in win)
+                cw = sum((x.get("CE") or {}).get("changeinOpenInterest", 0) or 0 for x in rows if x.get("strikePrice") in win)
+                p9_s, p9_w, p9_r = score_p9_derivatives(pcr, pw, cw)
+                warnings.extend(p9_w)
+                results["P9"] = PillarResult("P9", p9_s, 7, f"PCR={pcr:.2f} ({t_exp}), ATM={atm}, PW={pw:+,.0f}, CW={cw:+,.0f}", p9_r)
+            else:
+                results["P9"] = PillarResult("P9", None, 7, "Option chain OI empty", "DATA MISSING")
         else:
-            results["P9"] = PillarResult("P9", None, 7, "Option chain OI empty", "DATA MISSING")
-    else:
-        results["P9"] = PillarResult("P9", None, 7, "NSE Option Chain unavailable", "DATA MISSING")
+            results["P9"] = PillarResult("P9", None, 7, "NSE Option Chain unavailable", "DATA MISSING")
+    except Exception as e:
+        results["P9"] = PillarResult("P9", None, 7, f"P9 error: {e}", "DATA MISSING")
 
     # P10: Events & Shock
-    shock_rem = int(state.get("shock_days_remaining", 0))
-    if (brent_1d_pct is not None and abs(brent_1d_pct) >= 5.0) or (vix_1d_pct is not None and vix_1d_pct >= 15.0):
-        shock_rem = 3
-    if shock_rem > 0:
-        results["P10"] = PillarResult("P10", 0, 5, f"Shock window active (Brent 1d={brent_1d_pct}, VIX 1d={vix_1d_pct})", "Shock window active -> 0")
-        state["shock_days_remaining"] = shock_rem - 1
-    elif EVENTS_PATH.exists():
-        ev = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
-        upd = dt.date.fromisoformat(ev.get("last_updated", "2000-01-01"))
-        if (today - upd).days > 90:
-            results["P10"] = PillarResult("P10", None, 5, f"events_calendar.json >90d old ({upd})", "DATA MISSING")
+    try:
+        shock_rem = int(state.get("shock_days_remaining", 0))
+        if (brent_1d_pct is not None and abs(brent_1d_pct) >= 5.0) or (vix_1d_pct is not None and vix_1d_pct >= 15.0):
+            shock_rem = 3
+        if shock_rem > 0:
+            results["P10"] = PillarResult("P10", 0, 5, f"Shock window active (Brent 1d={brent_1d_pct}, VIX 1d={vix_1d_pct})", "Shock window active -> 0")
+            state["shock_days_remaining"] = shock_rem - 1
+        elif EVENTS_PATH.exists():
+            ev = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
+            upd_str = ev.get("last_updated") or ev.get("updated") or "2000-01-01"
+            upd = dt.date.fromisoformat(str(upd_str)[:10])
+            if (today - upd).days > 90:
+                results["P10"] = PillarResult("P10", None, 5, f"events_calendar.json >90d old ({upd})", "DATA MISSING")
+            else:
+                ev_dates = [dt.date.fromisoformat(str(x["date"])[:10]) for x in ev.get("events", []) if isinstance(x, dict) and x.get("date")]
+                in_win = any(1 <= (d - today).days <= 7 for d in ev_dates)
+                results["P10"] = PillarResult("P10", 2 if in_win else 5, 5, f"Event window={in_win}", "Major event in T+1..T+5" if in_win else "No shock or major event")
         else:
-            ev_dates = [dt.date.fromisoformat(x["date"]) for x in ev.get("events", [])]
-            in_win = any(1 <= (d - today).days <= 7 for d in ev_dates)
-            results["P10"] = PillarResult("P10", 2 if in_win else 5, 5, f"Event window={in_win}", "Major event in T+1..T+5" if in_win else "No shock or major event")
-    else:
-        results["P10"] = PillarResult("P10", None, 5, "events_calendar.json missing", "DATA MISSING")
+            results["P10"] = PillarResult("P10", None, 5, "events_calendar.json missing", "DATA MISSING")
+    except Exception as e:
+        results["P10"] = PillarResult("P10", None, 5, f"P10 error: {e}", "DATA MISSING")
 
     # Section 8 Status & Aggregation
     safety_miss = any(results[k].score is None for k in SAFETY_PILLARS) or div_fail
@@ -738,7 +731,6 @@ def run_daily():
             w.writerow(["date_ist", "status", "raw", "smoothed", "final", "band", "exposure", "caps", "warnings"] + [f"P{i}" for i in range(1, 11)])
         w.writerow([now_ist.strftime("%d-%b-%Y %H:%M IST"), status, raw_score, smoothed, final_score, band, exposure, caps_str, warn_str] + [results[f"P{i}"].score for i in range(1, 11)])
 
-    send_telegram(md_text)
     print(f"Completed: status={status}, raw={raw_score}, final={final_score}, band={band}")
 
 
@@ -802,40 +794,6 @@ if __name__ == "__main__":
 
 
 
+                                         
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                 
-                            
-
-
-
-
-
-                                 
+  
