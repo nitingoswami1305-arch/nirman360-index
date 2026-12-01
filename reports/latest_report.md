@@ -1,6 +1,6 @@
 # NIRMAN 360 Market Index Report (v4.0)
-- **As of:** 01-Dec-2026 20:00 IST | **Market:** Open | **Rule:** v4.0
-- **Raw:** 66/100 (provisional) | **Smoothed (3-day):** suppressed | **Final:** suppressed | **Band:** suppressed | **Previous band:** None | **Exposure target:** suppressed
+- **As of:** 01-Dec-2026 21:38 IST | **Market:** Open | **Rule:** v4.0
+- **Raw:** 67/100 (provisional) | **Smoothed (3-day):** suppressed | **Final:** suppressed | **Band:** suppressed | **Previous band:** None | **Exposure target:** suppressed
 - **Caps ON:** None | **Warnings:** Defensive-led | **Data status:** INCOMPLETE
 - **Missing:** P5 (FII & DII Flow), P6 (Valuation (weekly)), P7 (Liquidity & Volume), P9 (Derivatives & Sentiment)
 
@@ -13,8 +13,8 @@
 | P5. FII & DII Flow | DATA MISSING | Flow history 2/20d, Long%=23.934147103317756 | DATA MISSING |
 | P6. Valuation (weekly) | DATA MISSING | 5Y NSE P/E & P/B history unavailable/stale | DATA MISSING |
 | P7. Liquidity & Volume | DATA MISSING | Turnover history 2/26d accumulated | DATA MISSING |
-| P8. Global & Macro | 6/8 | SPX +1.9%, US10Y +8bps, INR -0.57%, Brent +2.1% | SPX=2/2, US10Y=1/2, INR=2/2, Brent=1/2 |
+| P8. Global & Macro | 5/8 | SPX +2.3%, US10Y +12bps, INR -0.46%, Brent +2.8% | SPX=2/2, US10Y=0/2, INR=2/2, Brent=1/2 |
 | P9. Derivatives & Sentiment | DATA MISSING | NSE Option Chain unavailable | DATA MISSING |
-| P10. Events & Shock | 0/5 | Shock window active (Brent 1d=-4.568265293003515, VIX 1d=-2.3978948819556534) | Shock window active -> 0 |
+| P10. Events & Shock | 2/5 | Event window=True | Major event in T+1..T+5 |
 
 *Disclaimer: Yeh ek personal analytical framework hai, SEBI-registered investment advice nahi.*
