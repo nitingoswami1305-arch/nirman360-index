@@ -1,4 +1,4 @@
-```python
+
 #!/usr/bin/env python3
 """
 NIRMAN 360 — Automatic Stock Scanner (v1.1, GitHub Spec)
@@ -531,4 +531,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-```
+
