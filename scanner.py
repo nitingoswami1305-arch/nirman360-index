@@ -1,6 +1,8 @@
+```python
 #!/usr/bin/env python3
 """
-NIRMAN 360 — Automatic Stock Scanner (v1.0, GitHub Spec)
+NIRMAN 360 — Automatic Stock Scanner (v1.1, GitHub Spec)
+Upgrades: Setup label (Breakout vs Range), Entry Zone (with H20 trigger), and 10% Single-Stock Cap.
 Outputs: reports/top_stocks.md , data/stock_scanner.csv
 """
 
@@ -34,17 +36,18 @@ CRASH_DRAWDOWN = -0.10
 MIN_SESSIONS = 252
 W52 = 252
 MIN_TURNOVER_CR = 10.0
-CAPITAL = 100_000
-RISK_PCT = 0.01
+CAPITAL = 100_000         # ₹1 lakh
+RISK_PCT = 0.01           # 1% max risk per trade
+MAX_STOCK_PCT = 0.10      # 10% max capital per single stock (v4.0 rule)
 
 N_FUNDAMENTAL = 40
 TOP_TRADE = 15
 BAND_A, BAND_B = 80, 65
 
 COLS = [
-    "Rank", "Symbol", "Status", "Band", "Final", "Stage1",
+    "Rank", "Symbol", "Status", "Band", "Setup", "Final", "Stage1",
     "P1", "P2", "P3", "P4", "P5",
-    "Close", "Turnover_Cr", "SMA200", "Dist52W_pct",
+    "Close", "H20", "Turnover_Cr", "SMA200", "Dist52W_pct",
     "P1_MA", "P1_Struct", "P1_52W",
     "RS21", "RS63", "RS126",
     "UpDown20", "VolInterest", "P3a", "P3b",
@@ -231,13 +234,20 @@ def technical(df, bench_close):
     s20, s50, s200 = (float(sma(c, n).iloc[-1]) for n in (20, 50, 200))
     ma_pts = 4 * int(last > s200) + 4 * int(last > s50) + 2 * int(last > s20)
 
-    if last > float(h.iloc[-21:-1].max()):
+    h20 = float(h.iloc[-21:-1].max())
+    if last > h20:
         struct_pts = 10
+        setup_lbl = "Breakout"
     else:
         hi, lo = h.iloc[-20:], l.iloc[-20:]
         hh = float(hi.iloc[10:].max()) > float(hi.iloc[:10].max())
         hl = float(lo.iloc[10:].min()) > float(lo.iloc[:10].min())
-        struct_pts = 7 if (hh and hl) else 4 if (hh or hl) else 0
+        if hh and hl:
+            struct_pts, setup_lbl = 7, "Range HH+HL"
+        elif hh or hl:
+            struct_pts, setup_lbl = 4, "Range"
+        else:
+            struct_pts, setup_lbl = 0, "Weak Range"
 
     hi52 = float(h.iloc[-W52:].max())
     dist52 = (hi52 - last) / hi52 * 100
@@ -276,7 +286,9 @@ def technical(df, bench_close):
     p5 = p5a + p5b
 
     return {
+        "Setup": setup_lbl,
         "Close": round(last, 2),
+        "H20": round(h20, 2),
         "SMA200": round(s200, 2),
         "Dist52W_pct": round(dist52, 2),
         "P1_MA": ma_pts, "P1_Struct": struct_pts, "P1_52W": prox_pts, "P1": p1,
@@ -340,13 +352,18 @@ def score_p4(info):
 
 
 def trade_levels(r):
-    close, atr = r["Close"], r["ATR14"]
+    close, atr, h20 = r["Close"], r["ATR14"], r["H20"]
     stop = close - 2 * atr
     risk_ps = close - stop
     risk_pct = risk_ps / close * 100
-    qty = int((CAPITAL * RISK_PCT) // risk_ps) if risk_ps > 0 else 0
-    qty = min(qty, int(CAPITAL // close))
-    return round(stop, 2), round(risk_pct, 2), qty
+    qty_risk = int((CAPITAL * RISK_PCT) // risk_ps) if risk_ps > 0 else 0
+    qty_cap = int((CAPITAL * MAX_STOCK_PCT) // close)  # max 10% capital per stock
+    qty = min(qty_risk, qty_cap)
+    if r.get("Setup") == "Breakout":
+        entry_zone = f"{close:.2f} – {close * 1.015:.2f}"
+    else:
+        entry_zone = f"{close:.2f} (BO > {h20:.2f})"
+    return entry_zone, round(stop, 2), round(risk_pct, 2), qty
 
 
 def md_table(headers, rows):
@@ -407,22 +424,22 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
 
     L.append("## 3. Watchlist (score ≥ 65)")
     L.append(md_table(
-        ["#", "Symbol", "Band", "Score", "P1", "P2", "P3", "P4", "P5", "Close"],
-        [[r["Rank"], r["Symbol"], r["Band"], r["Final"], r["P1"], r["P2"], r["P3"],
+        ["#", "Symbol", "Setup", "Band", "Score", "P1", "P2", "P3", "P4", "P5", "Close"],
+        [[r["Rank"], r["Symbol"], r["Setup"], r["Band"], r["Final"], r["P1"], r["P2"], r["P3"],
           r["P4"], r["P5"], f"{r['Close']:.2f}"] for r in watch]))
 
-    L.append(f"## 4. Auto Trade Plan — Top {TOP_TRADE} (₹1 lakh, 1% risk)")
-    L.append("Stop-Loss = Close − 2×ATR14 · Qty = ₹1,000 ÷ (Close − Stop), capital ke andar.  ")
+    L.append(f"## 4. Auto Trade Plan — Top {TOP_TRADE} (₹1 lakh, 1% risk & max 10% per stock)")
+    L.append("Stop-Loss = Close − 2×ATR14 · Qty = min(1% risk qty, ₹10,000 cap).  ")
     if crash_on:
         L.append("_Trade plan suspended — Crash Cap ON._")
     else:
         trade_rows = []
         for i, r in enumerate(watch[:TOP_TRADE], 1):
-            stop, risk, qty = trade_levels(r)
-            trade_rows.append([i, r["Symbol"], r["Band"], r["Final"], f"{r['Close']:.2f}",
+            entry_zone, stop, risk, qty = trade_levels(r)
+            trade_rows.append([i, r["Symbol"], r["Setup"], r["Final"], entry_zone,
                                f"{stop:.2f}", f"{risk:.2f}%",
-                               qty if qty > 0 else "Capital too small, skip"])
-        L.append(md_table(["#", "Symbol", "Band", "Score", "Close", "Stop-Loss", "Risk %",
+                               qty if qty > 0 else "Price > ₹10k cap, skip"])
+        L.append(md_table(["#", "Symbol", "Setup", "Score", "Entry Zone", "Stop-Loss", "Risk %",
                            "Qty (₹1L)"], trade_rows))
     L.append("")
 
@@ -514,4 +531,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-  
+```
