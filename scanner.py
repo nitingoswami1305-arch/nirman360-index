@@ -1,4 +1,4 @@
-```python
+
 #!/usr/bin/env python3
 """
 NIRMAN 360 — Automatic Stock Scanner (v1.2, Production-Hardened)
