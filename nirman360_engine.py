@@ -1,19 +1,22 @@
+
 #!/usr/bin/env python3
 """
-NIRMAN 360 Market Index — v4.0 Complete Automated Engine (All 10 Pillars, Crash-Proof)
-Supports:
-  python nirman360_engine.py --selftest   (runs v4.0 boundary unit tests)
-  python nirman360_engine.py              (runs live EOD collection -> reports/ & data/)
+NIRMAN 360 Market Index — v4.0 Automated Live Engine (Production-Hardened)
+Fixes:
+  1. Schema-locked CSV log (auto-archives mismatched legacy CSV, prevents duplicate same-day rows).
+  2. Idempotent same-day re-run protection (streaks, smoothing & shock window never double-count).
+  3. P3 Sector Strength uses actual available offensive sector denominator (ok_off) instead of hardcoded 10.
+  4. Clear diagnostic reasons for any missing pillar; unused Telegram code removed.
 """
 
 from __future__ import annotations
 
+import copy
 import csv
 import datetime as dt
 import io
 import json
 import math
-import os
 import sys
 import time
 import zipfile
@@ -25,7 +28,10 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 import requests
-import yfinance as yf
+try:
+    import yfinance as yf
+except ImportError:
+    yf = None
 
 IST = ZoneInfo("Asia/Kolkata")
 RULE_VERSION = "v4.0"
@@ -37,12 +43,18 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 CSV_LOG_PATH = DATA_DIR / "nirman360_daily_log.csv"
+CSV_LEGACY_PATH = DATA_DIR / "nirman360_daily_log_legacy.csv"
 STATE_PATH = DATA_DIR / "state.json"
 FLOW_HISTORY_PATH = DATA_DIR / "fii_dii_history.csv"
 TURNOVER_HISTORY_PATH = DATA_DIR / "turnover_history.csv"
 VALUATION_CACHE_PATH = DATA_DIR / "valuation_cache.json"
 EVENTS_PATH = ROOT_DIR / "events_calendar.json"
 REPORT_MD_PATH = REPORT_DIR / "latest_report.md"
+
+CSV_COLUMNS = [
+    "date_ist", "trade_date", "rule_version", "status",
+    "raw", "smoothed", "final", "band", "exposure", "caps", "warnings",
+] + [f"P{i}" for i in range(1, 11)]
 
 PILLAR_MAX = {
     "P1": 15, "P2": 15, "P3": 12, "P4": 10, "P5": 10,
@@ -111,16 +123,18 @@ def score_p2_breadth(pct50, pct200, h5, l5, adv5, dec5) -> Tuple[int, str]:
     return a + b + c + d, f">SMA50={a}/5 ({pct50:.1f}%), >SMA200={b}/4 ({pct200:.1f}%), 52W={c}/3, A/D={d}/3"
 
 
-def score_p3_sectors(n_off: int, fmcg_rs: float, pharma_rs: float, it_rs: float) -> Tuple[int, bool, str]:
-    off_s = math.floor(6 * n_off / 10)
+def score_p3_sectors(n_off: int, ok_off: int, fmcg_rs: float, pharma_rs: float, it_rs: float) -> Tuple[int, bool, str]:
+    """Uses actual available offensive sector count (ok_off) as denominator."""
+    denom = max(ok_off, 1)
+    off_s = math.floor(6 * n_off / denom)
     def_out = (1 if fmcg_rs > 0 else 0) + (1 if pharma_rs > 0 else 0)
     def_s = 0 if def_out == 2 else (2 if def_out == 1 else 3)
     it_s = 3 if it_rs > 0 else 1
     total = off_s + def_s + it_s
-    def_led = (fmcg_rs > 0 and pharma_rs > 0 and n_off <= 3)
+    def_led = (fmcg_rs > 0 and pharma_rs > 0 and (n_off / denom) <= 0.30)
     if def_led:
         total = min(total, 4)
-    return total, def_led, f"Off={off_s}/6 ({n_off}/10), Def={def_s}/3, IT={it_s}/3"
+    return total, def_led, f"Off={off_s}/6 ({n_off}/{denom}), Def={def_s}/3, IT={it_s}/3"
 
 
 def score_p4_volatility(vix, vix_5d_pct, gaps_10d, falls_10d) -> Tuple[int, str]:
@@ -233,6 +247,8 @@ def run_selftest():
     assert score_p4_volatility(14.0, 0.0, 1, 1)[0] == 5
     assert score_p4_volatility(22.01, 10.0, 2, 2)[0] == 0
     assert score_p2_breadth(60, 60, 20, 10, 150, 100)[0] == 15
+    assert score_p3_sectors(3, 7, 1.5, 8.1, 6.8)[0] == 5  # floor(6*3/7)=2 + 0 + 3 = 5 (3/7 > 0.30, not def-led)
+    assert score_p3_sectors(2, 7, 1.5, 8.1, 6.8)[1] is True  # 2/7 <= 0.30 -> defensive-led
     assert apply_hysteresis(63, "Positive Market", False) == "Positive Market"
     assert apply_hysteresis(62, "Positive Market", False) == "Neutral / Selective"
     assert apply_hysteresis(63, "Positive Market", True) == "Neutral / Selective"
@@ -276,6 +292,8 @@ class NSEClient:
 
 
 def yf_hist(ticker: str, period: str = "2y") -> Optional[pd.DataFrame]:
+    if yf is None:
+        return None
     try:
         df = yf.download(ticker, period=period, auto_adjust=True, progress=False, threads=False)
         if df is None or df.empty:
@@ -287,17 +305,70 @@ def yf_hist(ticker: str, period: str = "2y") -> Optional[pd.DataFrame]:
         return None
 
 
-def load_state() -> Dict[str, Any]:
+def default_core_state() -> Dict[str, Any]:
+    return {
+        "valid_raw_history": [],
+        "prev_band": None,
+        "prev_exposure": None,
+        "shock_days_remaining": 0,
+        "caps": {
+            "trend_on": False, "trend_above_streak": 0,
+            "breadth_on": False, "breadth_ge6_streak": 0,
+            "crash_on": False, "vix_lt22_streak": 0,
+        },
+    }
+
+
+def load_state(today_iso: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Returns (working_state, pre_day_snapshot) so same-day re-runs are 100% idempotent."""
+    raw = {}
     if STATE_PATH.exists():
         try:
-            return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+            raw = json.loads(STATE_PATH.read_text(encoding="utf-8"))
         except Exception:
-            pass
-    return {
-        "valid_raw_history": [], "prev_band": None, "prev_exposure": None,
-        "prev_report_md": None, "shock_days_remaining": 0,
-        "caps": {"trend_on": False, "trend_above_streak": 0, "breadth_on": False, "breadth_ge6_streak": 0, "crash_on": False, "vix_lt22_streak": 0},
-    }
+            raw = {}
+
+    if raw.get("last_run_date") == today_iso and isinstance(raw.get("pre_day_state"), dict):
+        # Same-day re-run: restore pre-day snapshot so streaks/smoothing never double-count
+        base = copy.deepcopy(raw["pre_day_state"])
+    else:
+        base = {
+            "valid_raw_history": raw.get("valid_raw_history", []),
+            "prev_band": raw.get("prev_band"),
+            "prev_exposure": raw.get("prev_exposure"),
+            "shock_days_remaining": int(raw.get("shock_days_remaining", 0)),
+            "caps": copy.deepcopy(raw.get("caps", default_core_state()["caps"])),
+        }
+    pre_day_snapshot = copy.deepcopy(base)
+    base["prev_report_md"] = raw.get("prev_report_md")
+    return base, pre_day_snapshot
+
+
+def upsert_csv_log(trade_date: str, row_dict: Dict[str, Any]) -> None:
+    """Schema-locked CSV writer: archives legacy broken CSV and replaces same-day row on re-run."""
+    existing_rows: List[Dict[str, Any]] = []
+    if CSV_LOG_PATH.exists():
+        try:
+            with CSV_LOG_PATH.open("r", encoding="utf-8", newline="") as f:
+                reader = csv.reader(f)
+                header = next(reader, None)
+            if header != CSV_COLUMNS:
+                # Schema mismatch (broken legacy log) -> archive cleanly
+                CSV_LOG_PATH.replace(CSV_LEGACY_PATH)
+            else:
+                with CSV_LOG_PATH.open("r", encoding="utf-8", newline="") as f:
+                    for r in csv.DictReader(f):
+                        if r.get("trade_date") != trade_date:
+                            existing_rows.append(r)
+        except Exception:
+            CSV_LOG_PATH.replace(CSV_LEGACY_PATH)
+
+    existing_rows.append(row_dict)
+    with CSV_LOG_PATH.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+        w.writeheader()
+        for r in existing_rows:
+            w.writerow({k: r.get(k, "") for k in CSV_COLUMNS})
 
 
 def run_daily():
@@ -305,7 +376,7 @@ def run_daily():
     today = now_ist.date()
     t_iso = today.isoformat()
     nse = NSEClient()
-    state = load_state()
+    state, pre_day_snapshot = load_state(t_iso)
 
     # 1. Trading calendar check
     market_open = today.weekday() < 5
@@ -321,9 +392,13 @@ def run_daily():
 
     if not market_open:
         prev_md = state.get("prev_report_md") or "No previous report available."
-        closed_md = f"# NIRMAN 360 Market Index ({RULE_VERSION}) — Market Closed\n\n* **As of:** {now_ist.strftime('%d-%b-%Y %H:%M IST')} | **Market:** Closed (Weekend/Holiday)\n\n{prev_md}"
+        closed_md = (
+            f"# NIRMAN 360 Market Index ({RULE_VERSION}) — Market Closed\n\n"
+            f"- **As of:** {now_ist.strftime('%d-%b-%Y %H:%M IST')} | **Market:** Closed (Weekend/Holiday)\n\n"
+            f"{prev_md}"
+        )
         REPORT_MD_PATH.write_text(closed_md, encoding="utf-8")
-        print("Market Closed.")
+        print("Market Closed — previous report carried forward.")
         return
 
     results: Dict[str, PillarResult] = {}
@@ -357,7 +432,7 @@ def run_daily():
             p1_s, p1_r = score_p1_trend(n50_c, n50_s20, n50_s50, n50_s200, n500_c, n500_s20, n500_s50, n500_s200, c50.tail(21).tolist())
             results["P1"] = PillarResult("P1", p1_s, 15, f"N50={n50_c:.2f} (SMA200 {n50_s200:.1f}), N500={n500_c:.2f}", p1_r)
         else:
-            results["P1"] = PillarResult("P1", None, 15, "Nifty 50/500 200d series unavailable", "DATA MISSING")
+            results["P1"] = PillarResult("P1", None, 15, "Nifty 50/500 200d series unavailable", "DATA MISSING (Yahoo history < 205 bars)")
     except Exception as e:
         results["P1"] = PillarResult("P1", None, 15, f"P1 error: {e}", "DATA MISSING")
 
@@ -407,15 +482,15 @@ def run_daily():
                         warnings.append("Narrow rally")
                     results["P2"] = PillarResult("P2", p2_s, 15, f"Valid={len(valid)}/{len(syms)} (excl {excl}), H5/L5={h5}/{l5}, Adv5/Dec5={adv5}/{dec5}", p2_r)
                 else:
-                    results["P2"] = PillarResult("P2", None, 15, f"Valid {len(valid)} < 90% of {len(syms)}", "DATA MISSING")
+                    results["P2"] = PillarResult("P2", None, 15, f"Valid {len(valid)} < 90% of {len(syms)}", "DATA MISSING (valid universe < 90%)")
             else:
                 results["P2"] = PillarResult("P2", None, 15, "Constituent download failed", "DATA MISSING")
         else:
-            results["P2"] = PillarResult("P2", None, 15, "Nifty 500 list unavailable", "DATA MISSING")
+            results["P2"] = PillarResult("P2", None, 15, "Nifty 500 list unavailable from NSE", "DATA MISSING")
     except Exception as e:
         results["P2"] = PillarResult("P2", None, 15, f"P2 error: {e}", "DATA MISSING")
 
-    # P3: Sector Strength (63-session RS vs Nifty 500)
+    # P3: Sector Strength (uses actual ok_off denominator)
     try:
         off_tickers = {
             "Bank": "^NSEBANK", "Auto": "^CNXAUTO", "Energy": "^CNXENERGY",
@@ -436,12 +511,12 @@ def run_daily():
             rs_fmcg = (float(d_fmcg["Close"].iloc[-1]) / float(d_fmcg["Close"].iloc[-64]) - 1.0) * 100.0 - r63_n500
             rs_pharma = (float(d_pharma["Close"].iloc[-1]) / float(d_pharma["Close"].iloc[-64]) - 1.0) * 100.0 - r63_n500
             rs_it = (float(d_it["Close"].iloc[-1]) / float(d_it["Close"].iloc[-64]) - 1.0) * 100.0 - r63_n500
-            p3_s, def_led, p3_r = score_p3_sectors(n_off, rs_fmcg, rs_pharma, rs_it)
+            p3_s, def_led, p3_r = score_p3_sectors(n_off, ok_off, rs_fmcg, rs_pharma, rs_it)
             if def_led:
                 warnings.append("Defensive-led")
             results["P3"] = PillarResult("P3", p3_s, 12, f"Off={n_off}/{ok_off}, FMCG RS={rs_fmcg:+.1f}, Pharma RS={rs_pharma:+.1f}, IT RS={rs_it:+.1f}", p3_r)
         else:
-            results["P3"] = PillarResult("P3", None, 12, "Sector 63d histories incomplete", "DATA MISSING")
+            results["P3"] = PillarResult("P3", None, 12, f"Only {ok_off}/10 offensive sectors returned 63d data", "DATA MISSING")
     except Exception as e:
         results["P3"] = PillarResult("P3", None, 12, f"P3 error: {e}", "DATA MISSING")
 
@@ -464,7 +539,7 @@ def run_daily():
     except Exception as e:
         results["P4"] = PillarResult("P4", None, 10, f"P4 error: {e}", "DATA MISSING")
 
-    # P5: FII & DII Flow (safe header detection + try/except)
+    # P5: FII & DII Flow
     try:
         fii_json = nse.get_json("/api/fiidiiTradeReact")
         fii_today = dii_today = None
@@ -507,7 +582,8 @@ def run_daily():
             p5_s, p5_r = score_p5_flows(f5, f20, d5, d20, fii_long_pct)
             results["P5"] = PillarResult("P5", p5_s, 10, f"FII 5d/20d={f5:+.0f}/{f20:+.0f}, DII={d5:+.0f}/{d20:+.0f}, Long%={fii_long_pct:.1f}%", p5_r)
         else:
-            results["P5"] = PillarResult("P5", None, 10, f"Flow history {len(hist_df)}/20d, Long%={fii_long_pct}", "DATA MISSING")
+            why = f"Accumulating 20d cash history ({len(hist_df)}/20d); FII Fut Long%={f'{fii_long_pct:.1f}%' if fii_long_pct is not None else 'NSE CSV unavailable'}"
+            results["P5"] = PillarResult("P5", None, 10, why, "DATA MISSING (need 20d cash + OI)")
     except Exception as e:
         results["P5"] = PillarResult("P5", None, 10, f"P5 error: {e}", "DATA MISSING")
 
@@ -542,7 +618,7 @@ def run_daily():
             p6_s, p6_r = score_p6_valuation(val_cache["pe_pct"], val_cache["pb_pct"], val_cache["mid_r"], val_cache["small_r"])
             results["P6"] = PillarResult("P6", p6_s, 10, f"PE%={val_cache['pe_pct']:.1f}, PB%={val_cache['pb_pct']:.1f} (as of {val_cache['as_of']})", p6_r)
         else:
-            results["P6"] = PillarResult("P6", None, 10, "5Y NSE P/E & P/B history unavailable/stale", "DATA MISSING")
+            results["P6"] = PillarResult("P6", None, 10, "NSE historical P/E API blocked/empty on runner IP", "DATA MISSING")
     except Exception as e:
         results["P6"] = PillarResult("P6", None, 10, f"P6 error: {e}", "DATA MISSING")
 
@@ -569,7 +645,7 @@ def run_daily():
             p7_s, p7_r = score_p7_liquidity(t5_t20, d25)
             results["P7"] = PillarResult("P7", p7_s, 8, f"T5/T20={t5_t20:.2f}x, D25={d25}", p7_r)
         else:
-            results["P7"] = PillarResult("P7", None, 8, f"Turnover history {len(t_df)}/26d accumulated", "DATA MISSING")
+            results["P7"] = PillarResult("P7", None, 8, f"Accumulating Bhavcopy turnover ({len(t_df)}/26d)", "DATA MISSING (need 26d history)")
     except Exception as e:
         results["P7"] = PillarResult("P7", None, 8, f"P7 error: {e}", "DATA MISSING")
 
@@ -586,7 +662,7 @@ def run_daily():
             p8_s, p8_r = score_p8_global(sp5, t5, fx5, br5)
             results["P8"] = PillarResult("P8", p8_s, 8, f"SPX {sp5:+.1f}%, US10Y {t5:+.0f}bps, INR {fx5:+.2f}%, Brent {br5:+.1f}%", p8_r)
         else:
-            results["P8"] = PillarResult("P8", None, 8, "Global macro series unavailable", "DATA MISSING")
+            results["P8"] = PillarResult("P8", None, 8, "Global macro Yahoo series unavailable", "DATA MISSING")
     except Exception as e:
         results["P8"] = PillarResult("P8", None, 8, f"P8 error: {e}", "DATA MISSING")
 
@@ -612,9 +688,9 @@ def run_daily():
                 warnings.extend(p9_w)
                 results["P9"] = PillarResult("P9", p9_s, 7, f"PCR={pcr:.2f} ({t_exp}), ATM={atm}, PW={pw:+,.0f}, CW={cw:+,.0f}", p9_r)
             else:
-                results["P9"] = PillarResult("P9", None, 7, "Option chain OI empty", "DATA MISSING")
+                results["P9"] = PillarResult("P9", None, 7, "NSE Option Chain OI empty", "DATA MISSING")
         else:
-            results["P9"] = PillarResult("P9", None, 7, "NSE Option Chain unavailable", "DATA MISSING")
+            results["P9"] = PillarResult("P9", None, 7, "NSE Option Chain API blocked on runner IP", "DATA MISSING")
     except Exception as e:
         results["P9"] = PillarResult("P9", None, 7, f"P9 error: {e}", "DATA MISSING")
 
@@ -721,15 +797,31 @@ def run_daily():
     md_text = "\n".join(lines)
 
     REPORT_MD_PATH.write_text(md_text, encoding="utf-8")
+
+    # Save idempotent state
+    state["last_run_date"] = t_iso
+    state["pre_day_state"] = pre_day_snapshot
     state["prev_report_md"] = md_text
     STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
-    write_hdr = not CSV_LOG_PATH.exists()
-    with CSV_LOG_PATH.open("a", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        if write_hdr:
-            w.writerow(["date_ist", "status", "raw", "smoothed", "final", "band", "exposure", "caps", "warnings"] + [f"P{i}" for i in range(1, 11)])
-        w.writerow([now_ist.strftime("%d-%b-%Y %H:%M IST"), status, raw_score, smoothed, final_score, band, exposure, caps_str, warn_str] + [results[f"P{i}"].score for i in range(1, 11)])
+    # Schema-locked CSV upsert
+    row_dict = {
+        "date_ist": now_ist.strftime("%d-%b-%Y %H:%M IST"),
+        "trade_date": t_iso,
+        "rule_version": RULE_VERSION,
+        "status": status,
+        "raw": raw_score,
+        "smoothed": smoothed if smoothed is not None else "",
+        "final": final_score if final_score is not None else "",
+        "band": band or "",
+        "exposure": exposure if exposure is not None else "",
+        "caps": caps_str,
+        "warnings": warn_str,
+    }
+    for i in range(1, 11):
+        k = f"P{i}"
+        row_dict[k] = results[k].score if results[k].score is not None else ""
+    upsert_csv_log(t_iso, row_dict)
 
     print(f"Completed: status={status}, raw={raw_score}, final={final_score}, band={band}")
 
@@ -739,61 +831,3 @@ if __name__ == "__main__":
         run_selftest()
     else:
         run_daily()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                         
-
-  
