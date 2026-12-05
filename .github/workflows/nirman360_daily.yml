@@ -2,15 +2,21 @@ name: NIRMAN 360 Daily Report (19:30 IST)
 
 on:
   schedule:
+    # 14:00 UTC = 19:30 IST (Monday to Friday)
     - cron: "0 14 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: nirman-daily-engine
+  cancel-in-progress: false
+
 jobs:
   run-nirman360:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,17 +25,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
       - name: Install required packages
-        run: pip install --quiet yfinance pandas numpy requests
+        run: pip install -r requirements.txt
 
       - name: Run v4.0 boundary self-test
         run: python nirman360_engine.py --selftest
 
       - name: Generate daily NIRMAN 360 report & CSV log
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python nirman360_engine.py
 
       - name: Save updated report, CSV log, and state
@@ -37,6 +41,97 @@ jobs:
           git config user.name "NIRMAN 360 Bot"
           git config user.email "bot@nirman360.local"
           git add data/ reports/
-          git diff --staged --quiet || git commit -m "NIRMAN 360 daily run"
-          git push
-          
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "NIRMAN 360 daily run $(date -u +'%Y-%m-%d')"
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
