@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nirman-daily-engine
+  group: nirman360-repo-write
   cancel-in-progress: false
 
 jobs:
@@ -27,25 +27,25 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install required packages
+      - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run v4.0 boundary self-test
+      - name: Run engine self-test (no network)
         run: python nirman360_engine.py --selftest
 
-      - name: Generate daily NIRMAN 360 report & CSV log
+      - name: Generate daily report & CSV log
         run: python nirman360_engine.py
 
-      - name: Save updated report, CSV log, and state
+      - name: Commit and push results
         run: |
-          git config user.name "NIRMAN 360 Bot"
-          git config user.email "bot@nirman360.local"
-          git add data/ reports/
-          if git diff --staged --quiet; then
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data reports
+          if git diff --cached --quiet; then
             echo "No changes to commit."
           else
             git commit -m "NIRMAN 360 daily run $(date -u +'%Y-%m-%d')"
-            git pull --rebase --autostash origin main
-            git push
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
           
