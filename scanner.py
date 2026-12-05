@@ -1,8 +1,12 @@
-
+```python
 #!/usr/bin/env python3
 """
-NIRMAN 360 — Automatic Stock Scanner (v1.1, GitHub Spec)
-Upgrades: Setup label (Breakout vs Range), Entry Zone (with H20 trigger), and 10% Single-Stock Cap.
+NIRMAN 360 — Automatic Stock Scanner (v1.2, Production-Hardened)
+Fixes:
+  1. Strict ₹1,00,000 total portfolio allocation cap in Trade Plan (never over-allocates).
+  2. Strict Sector Cap (max 2 stocks per sector / <= 20% per sector) in Trade Plan.
+  3. Excludes stocks with >= 2 missing P4 fundamental fields from Watchlist/Trade Plan (no BEML-type leaks).
+  4. Keeps Setup label, Entry Zone (with H20 breakout trigger), and 10% single-stock cap.
 Outputs: reports/top_stocks.md , data/stock_scanner.csv
 """
 
@@ -36,16 +40,18 @@ CRASH_DRAWDOWN = -0.10
 MIN_SESSIONS = 252
 W52 = 252
 MIN_TURNOVER_CR = 10.0
-CAPITAL = 100_000         # ₹1 lakh
+CAPITAL = 100_000         # ₹1 lakh total portfolio budget
 RISK_PCT = 0.01           # 1% max risk per trade
-MAX_STOCK_PCT = 0.10      # 10% max capital per single stock (v4.0 rule)
+MAX_STOCK_PCT = 0.10      # 10% max capital per single stock (₹10,000)
+MAX_PER_SECTOR = 2        # Max 2 stocks per sector (<= 20% sector cap, strictly under 25% rule)
+MAX_P4_MISSING = 1        # >= 2 missing fundamental fields -> excluded from Watchlist/Trade Plan
 
 N_FUNDAMENTAL = 40
-TOP_TRADE = 15
+TOP_TRADE = 10            # Max 10 stocks x 10% = ₹1,00,000 budget
 BAND_A, BAND_B = 80, 65
 
 COLS = [
-    "Rank", "Symbol", "Status", "Band", "Setup", "Final", "Stage1",
+    "Rank", "Symbol", "Sector", "Status", "Band", "Setup", "Final", "Stage1",
     "P1", "P2", "P3", "P4", "P5",
     "Close", "H20", "Turnover_Cr", "SMA200", "Dist52W_pct",
     "P1_MA", "P1_Struct", "P1_52W",
@@ -309,7 +315,8 @@ def score_p4(info):
             missing.append(key)
         return v
 
-    is_fin = info.get("sector") == "Financial Services"
+    sector = str(info.get("sector") or "Unknown").strip()
+    is_fin = sector == "Financial Services"
     parts = {}
 
     rev = get("revenueGrowth")
@@ -348,22 +355,49 @@ def score_p4(info):
     comps = [v for v in parts.values() if v is not None]
     max_pts = 5 * len(comps)
     pts = round(sum(comps) / max_pts * 25) if max_pts else 0
-    return pts, parts, missing
+    return pts, parts, missing, sector
 
 
-def trade_levels(r):
+def trade_levels(r, remaining_budget):
     close, atr, h20 = r["Close"], r["ATR14"], r["H20"]
     stop = close - 2 * atr
     risk_ps = close - stop
     risk_pct = risk_ps / close * 100
     qty_risk = int((CAPITAL * RISK_PCT) // risk_ps) if risk_ps > 0 else 0
-    qty_cap = int((CAPITAL * MAX_STOCK_PCT) // close)  # max 10% capital per stock
-    qty = min(qty_risk, qty_cap)
+    qty_cap = int((CAPITAL * MAX_STOCK_PCT) // close)
+    qty_rem = int(remaining_budget // close)
+    qty = min(qty_risk, qty_cap, qty_rem)
     if r.get("Setup") == "Breakout":
         entry_zone = f"{close:.2f} – {close * 1.015:.2f}"
     else:
         entry_zone = f"{close:.2f} (BO > {h20:.2f})"
-    return entry_zone, round(stop, 2), round(risk_pct, 2), qty
+    return entry_zone, round(stop, 2), round(risk_pct, 2), qty, round(qty * close, 2)
+
+
+def build_trade_plan(watch):
+    """Selects portfolio-compliant trade plan: <= ₹1,00,000 total, <= 10% per stock, <= 2 stocks per sector."""
+    plan = []
+    sector_counts = Counter()
+    total_alloc = 0.0
+    skipped_sector = []
+
+    for r in watch:
+        if len(plan) >= TOP_TRADE or (CAPITAL - total_alloc) < r["Close"]:
+            continue
+        sec = r.get("Sector", "Unknown")
+        if sector_counts[sec] >= MAX_PER_SECTOR:
+            skipped_sector.append(f"{r['Symbol']} ({sec})")
+            continue
+        entry_zone, stop, risk, qty, alloc = trade_levels(r, CAPITAL - total_alloc)
+        if qty <= 0:
+            continue
+        sector_counts[sec] += 1
+        total_alloc += alloc
+        plan.append({
+            "Symbol": r["Symbol"], "Sector": sec, "Setup": r["Setup"], "Score": r["Final"],
+            "Entry": entry_zone, "Stop": stop, "Risk": risk, "Qty": qty, "Alloc": alloc,
+        })
+    return plan, round(total_alloc, 2), skipped_sector
 
 
 def md_table(headers, rows):
@@ -375,7 +409,7 @@ def md_table(headers, rows):
     return "\n".join(lines) + "\n"
 
 
-def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored, watch):
+def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored, watch, p4_excluded):
     os.makedirs(os.path.dirname(CSV_FILE), exist_ok=True)
     os.makedirs(os.path.dirname(REPORT_FILE), exist_ok=True)
 
@@ -386,11 +420,13 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     out.to_csv(CSV_FILE, index=False)
 
     reasons = Counter(r["Reason"].split(":")[0] for r in rows.values() if r["Status"] == "REJECT")
-    n_pass = sum(1 for r in rows.values() if r["Status"] in ("TECH_ONLY", "SCORED"))
+    n_pass = sum(1 for r in rows.values() if r["Status"] in ("TECH_ONLY", "SCORED", "P4_INCOMPLETE"))
     no_data = [r["Symbol"] for r in rows.values() if r["Status"] == "NO_DATA"]
     errors = [f"{r['Symbol']} ({r['Reason']})" for r in rows.values() if r["Status"] == "ERROR"]
     partial = [f"{r['Symbol']} ({r['P4_missing']})" for r in scored if r.get("P4_missing")]
     coverage = len(prices) / max(len(universe), 1)
+
+    plan, total_alloc, skipped_sector = ([], 0.0, []) if crash_on else build_trade_plan(watch)
 
     banners = []
     if crash_on:
@@ -400,10 +436,10 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     if now.weekday() < 5 and last_bar < now.date():
         banners.append(f"CHECK: last bar {last_bar}, aaj {now.date()}. Market holiday ya stale data ho sakta hai.")
 
-    L = ["# NIRMAN 360 — Top Stocks", ""]
+    L = ["# NIRMAN 360 — Top Stocks (v1.2)", ""]
     L.append(f"**Run:** {now:%d %b %Y, %H:%M} IST (approx) · **Data as of:** {last_bar}  ")
     L.append(f"**Universe:** {len(universe)} · **Data mila:** {len(prices)} · "
-             f"**Gates pass:** {n_pass} · **P4 scored:** {len(scored)}")
+             f"**Gates pass:** {n_pass} · **P4 valid scored:** {len(scored)} · **P4 incomplete excluded:** {len(p4_excluded)}")
     L.append("")
     L += [f"> ⚠️ {b}" for b in banners]
     if banners:
@@ -422,34 +458,32 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
         L.append("- Koi reject nahi.")
     L.append("")
 
-    L.append("## 3. Watchlist (score ≥ 65)")
+    L.append("## 3. Watchlist (score ≥ 65 & P4 missing ≤ 1)")
     L.append(md_table(
-        ["#", "Symbol", "Setup", "Band", "Score", "P1", "P2", "P3", "P4", "P5", "Close"],
-        [[r["Rank"], r["Symbol"], r["Setup"], r["Band"], r["Final"], r["P1"], r["P2"], r["P3"],
-          r["P4"], r["P5"], f"{r['Close']:.2f}"] for r in watch]))
+        ["#", "Symbol", "Sector", "Setup", "Band", "Score", "P1", "P2", "P3", "P4", "P5", "Close"],
+        [[r["Rank"], r["Symbol"], r["Sector"], r["Setup"], r["Band"], r["Final"], r["P1"], r["P2"],
+          r["P3"], r["P4"], r["P5"], f"{r['Close']:.2f}"] for r in watch]))
 
-    L.append(f"## 4. Auto Trade Plan — Top {TOP_TRADE} (₹1 lakh, 1% risk & max 10% per stock)")
-    L.append("Stop-Loss = Close − 2×ATR14 · Qty = min(1% risk qty, ₹10,000 cap).  ")
+    L.append(f"## 4. Auto Trade Plan — Budget-Capped (₹1,00,000 max · 1% risk · 10% stock cap · max {MAX_PER_SECTOR}/sector)")
     if crash_on:
         L.append("_Trade plan suspended — Crash Cap ON._")
     else:
-        trade_rows = []
-        for i, r in enumerate(watch[:TOP_TRADE], 1):
-            entry_zone, stop, risk, qty = trade_levels(r)
-            trade_rows.append([i, r["Symbol"], r["Setup"], r["Final"], entry_zone,
-                               f"{stop:.2f}", f"{risk:.2f}%",
-                               qty if qty > 0 else "Price > ₹10k cap, skip"])
-        L.append(md_table(["#", "Symbol", "Setup", "Score", "Entry Zone", "Stop-Loss", "Risk %",
-                           "Qty (₹1L)"], trade_rows))
+        L.append(md_table(
+            ["#", "Symbol", "Sector", "Setup", "Score", "Entry Zone", "Stop-Loss", "Risk %", "Qty", "Alloc (₹)"],
+            [[i, p["Symbol"], p["Sector"], p["Setup"], p["Score"], p["Entry"], f"{p['Stop']:.2f}",
+              f"{p['Risk']:.2f}%", p["Qty"], f"₹{p['Alloc']:,.0f}"] for i, p in enumerate(plan, 1)]))
+        L.append(f"**Total Allocated:** ₹{total_alloc:,.0f} / ₹{CAPITAL:,.0f} ({total_alloc / CAPITAL * 100:.1f}%) · "
+                 f"**Cash Buffer:** ₹{CAPITAL - total_alloc:,.0f}")
+        if skipped_sector:
+            L.append(f"**Sector-cap skipped (>{MAX_PER_SECTOR} in same sector):** {', '.join(skipped_sector[:10])}")
     L.append("")
 
-    L.append("## 5. 30-Second Manual Check (buy se pehle, Top 15 mein se jo pasand ho)")
-    checks = [] if crash_on else watch[:TOP_TRADE]
-    if not checks:
+    L.append("## 5. 30-Second Manual Check (Trade Plan stocks)")
+    if not plan:
         L.append("_Lagu nahi._")
-    for r in checks:
-        sym = r["Symbol"]
-        L.append(f"- [ ] **{sym}**: ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · "
+    for p in plan:
+        sym = p["Symbol"]
+        L.append(f"- [ ] **{sym}** ({p['Sector']}): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · "
                  f"[Screener](https://www.screener.in/company/{sym}/)")
     L.append("")
 
@@ -458,7 +492,9 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
              + (f" — {', '.join(no_data[:30])}" if no_data else ""))
     L.append(f"- Calc errors: {len(errors)}"
              + (f" — {'; '.join(errors[:10])}" if errors else ""))
-    L.append(f"- P4 partial (missing fields = 0 marks): {len(partial)}"
+    L.append(f"- P4 incomplete excluded (≥2 missing fields): {len(p4_excluded)}"
+             + (f" — {'; '.join(p4_excluded[:15])}" if p4_excluded else ""))
+    L.append(f"- P4 partial (1 missing field = 0 marks): {len(partial)}"
              + (f" — {'; '.join(partial[:20])}" if partial else ""))
     L.append("")
     L.append("_Rules-based screen hai, investment advice nahi. Entry se pehle apna risk khud dekho._")
@@ -508,12 +544,19 @@ def main():
         r["Reason"] = f"Stage-1 rank > {N_FUNDAMENTAL}: P4 fetch nahi hua"
 
     scored = []
+    p4_excluded = []
     for r in passed[:N_FUNDAMENTAL]:
         info = fetch_info(yq[r["Symbol"]])
-        p4, parts, missing = score_p4(info)
+        p4, parts, missing, sector = score_p4(info)
+        r["Sector"] = sector
         r.update({f"P4_{k}": v for k, v in parts.items()})
         r["P4"] = p4
         r["P4_missing"] = ",".join(missing)
+        if len(missing) > MAX_P4_MISSING:
+            r["Status"] = "P4_INCOMPLETE"
+            r["Reason"] = f"Excluded: {len(missing)} P4 fields missing ({','.join(missing)})"
+            p4_excluded.append(f"{r['Symbol']} ({len(missing)} missing)")
+            continue
         r["Final"] = r["Stage1"] + p4
         r["Band"] = band(r["Final"])
         r["Status"] = "SCORED"
@@ -525,10 +568,36 @@ def main():
         r["Rank"] = rank
 
     watch = [r for r in scored if r["Final"] >= BAND_B]
-    write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored, watch)
-    log.info("Done! Watchlist (>=65): %d stocks -> %s & %s", len(watch), REPORT_FILE, CSV_FILE)
+    write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored, watch, p4_excluded)
+    log.info("Done! Watchlist: %d stocks, P4 excluded: %d -> %s", len(watch), len(p4_excluded), REPORT_FILE)
 
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
