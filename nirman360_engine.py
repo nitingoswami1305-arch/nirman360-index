@@ -6,7 +6,7 @@ Fixes:
   1. Schema-locked CSV log (auto-archives mismatched legacy CSV, prevents duplicate same-day rows).
   2. Idempotent same-day re-run protection (streaks, smoothing & shock window never double-count).
   3. P3 Sector Strength uses actual available offensive sector denominator (ok_off) instead of hardcoded 10.
-  4. Clear diagnostic reasons for any missing pillar; unused Telegram code removed.
+  4. Clear diagnostic reasons for any missing pillar (NSE HTTP status or error is logged, never a token).
 """
 
 from __future__ import annotations
@@ -61,6 +61,7 @@ PILLAR_MAX = {
     "P6": 10, "P7": 8, "P8": 8, "P9": 7, "P10": 5,
 }
 SAFETY_PILLARS = {"P1", "P2", "P4"}
+EVENT_WINDOW_DAYS = 7  # P10: a major event within this many calendar days (ahead of today) sets the shock flag
 PILLAR_NAMES = {
     "P1": "Market Trend", "P2": "Market Breadth", "P3": "Sector Strength",
     "P4": "Volatility & Risk", "P5": "FII & DII Flow", "P6": "Valuation (weekly)",
@@ -126,12 +127,12 @@ def score_p2_breadth(pct50, pct200, h5, l5, adv5, dec5) -> Tuple[int, str]:
 def score_p3_sectors(n_off: int, ok_off: int, fmcg_rs: float, pharma_rs: float, it_rs: float) -> Tuple[int, bool, str]:
     """Uses actual available offensive sector count (ok_off) as denominator."""
     denom = max(ok_off, 1)
-    off_s = math.floor(6 * n_off / denom)
+    off_s = (6 * n_off) // denom  # integer math: no float rounding at the boundaries
     def_out = (1 if fmcg_rs > 0 else 0) + (1 if pharma_rs > 0 else 0)
     def_s = 0 if def_out == 2 else (2 if def_out == 1 else 3)
     it_s = 3 if it_rs > 0 else 1
     total = off_s + def_s + it_s
-    def_led = (fmcg_rs > 0 and pharma_rs > 0 and (n_off / denom) <= 0.30)
+    def_led = (fmcg_rs > 0 and pharma_rs > 0 and 10 * n_off <= 3 * denom)  # i.e. share <= 0.30
     if def_led:
         total = min(total, 4)
     return total, def_led, f"Off={off_s}/6 ({n_off}/{denom}), Def={def_s}/3, IT={it_s}/3"
@@ -252,7 +253,18 @@ def run_selftest():
     assert apply_hysteresis(63, "Positive Market", False) == "Positive Market"
     assert apply_hysteresis(62, "Positive Market", False) == "Neutral / Selective"
     assert apply_hysteresis(63, "Positive Market", True) == "Neutral / Selective"
+    # P3 boundary: 3/10 offensive sectors is exactly 30% -> defensive-led; 4/10 is not.
+    assert score_p3_sectors(3, 10, 1.5, 8.1, 6.8)[1] is True
+    assert score_p3_sectors(4, 10, 1.5, 8.1, 6.8)[1] is False
+    # P6/P-sorting: NSE history must be ordered oldest -> newest before taking iloc[-1].
+    _hist = pd.DataFrame({"EOD_TIMESTAMP": ["03-Dec-2026", "01-Dec-2026", "02-Dec-2026"], "v": [3, 1, 2]})
+    assert sort_by_date(_hist, "selftest")["v"].tolist() == [1, 2, 3]
     print("v4.0 boundary self-test PASSED")
+
+
+def warn(msg: str) -> None:
+    """Log to stderr (shows in the Actions log). Never print tokens or full URLs here."""
+    print(f"WARN: {msg}", file=sys.stderr)
 
 
 class NSEClient:
@@ -265,29 +277,35 @@ class NSEClient:
             "Accept": "application/json, text/plain, */*",
             "Referer": "https://www.nseindia.com/",
         })
+        self.status: Dict[str, str] = {}   # request key -> HTTP code or error name
         try:
             self.s.get(self.BASE, timeout=15)
             time.sleep(0.5)
-        except Exception:
-            pass
+        except Exception as exc:
+            warn(f"NSE homepage (cookie warm-up) failed: {type(exc).__name__}")
+
+    def reason(self, key: str) -> str:
+        return self.status.get(key, "not requested")
 
     def get_json(self, path: str) -> Optional[Any]:
         url = f"{self.BASE}{path}" if path.startswith("/") else path
         try:
             r = self.s.get(url, timeout=20)
+            self.status[path] = f"HTTP {r.status_code}"
             if r.status_code == 200:
                 return r.json()
-        except Exception:
-            pass
+        except Exception as exc:
+            self.status[path] = type(exc).__name__
         return None
 
     def get_bytes(self, url: str) -> Optional[bytes]:
         try:
             r = self.s.get(url, timeout=25)
+            self.status[url] = f"HTTP {r.status_code}, {len(r.content)} bytes"
             if r.status_code == 200 and len(r.content) > 100:
                 return r.content
-        except Exception:
-            pass
+        except Exception as exc:
+            self.status[url] = type(exc).__name__
         return None
 
 
@@ -342,6 +360,18 @@ def load_state(today_iso: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     pre_day_snapshot = copy.deepcopy(base)
     base["prev_report_md"] = raw.get("prev_report_md")
     return base, pre_day_snapshot
+
+
+def sort_by_date(df: pd.DataFrame, label: str) -> pd.DataFrame:
+    """Sort NSE history oldest -> newest, so iloc[-1] really is the latest session."""
+    if "EOD_TIMESTAMP" not in df.columns:
+        warn(f"{label}: no EOD_TIMESTAMP column, row order is unverified")
+        return df
+    parsed = pd.to_datetime(df["EOD_TIMESTAMP"], format="%d-%b-%Y", errors="coerce")
+    if parsed.isna().all():
+        warn(f"{label}: EOD_TIMESTAMP could not be parsed, row order is unverified")
+        return df
+    return df.assign(_d=parsed).sort_values("_d", kind="stable").drop(columns="_d").reset_index(drop=True)
 
 
 def upsert_csv_log(trade_date: str, row_dict: Dict[str, Any]) -> None:
@@ -593,14 +623,22 @@ def run_daily():
         if today.weekday() == 4 or not val_cache:
             frm = (today - dt.timedelta(days=365*5 + 10)).strftime("%d-%m-%Y")
             to = today.strftime("%d-%m-%Y")
-            j50 = nse.get_json(f"/api/historical/indicesHistory?indexType=NIFTY%2050&from={frm}&to={to}")
-            jm = nse.get_json(f"/api/historical/indicesHistory?indexType=NIFTY%20MIDCAP%20150&from={frm}&to={to}")
-            js = nse.get_json(f"/api/historical/indicesHistory?indexType=NIFTY%20SMALLCAP%20250&from={frm}&to={to}")
+            p_paths = {
+                "NIFTY 50": f"/api/historical/indicesHistory?indexType=NIFTY%2050&from={frm}&to={to}",
+                "MIDCAP 150": f"/api/historical/indicesHistory?indexType=NIFTY%20MIDCAP%20150&from={frm}&to={to}",
+                "SMALLCAP 250": f"/api/historical/indicesHistory?indexType=NIFTY%20SMALLCAP%20250&from={frm}&to={to}",
+            }
+            j50 = nse.get_json(p_paths["NIFTY 50"])
+            jm = nse.get_json(p_paths["MIDCAP 150"])
+            js = nse.get_json(p_paths["SMALLCAP 250"])
             if j50 and jm and js:
                 r50 = pd.DataFrame(j50.get("data", {}).get("indexCloseOnlineRecords", []))
                 rm = pd.DataFrame(jm.get("data", {}).get("indexCloseOnlineRecords", []))
                 rs = pd.DataFrame(js.get("data", {}).get("indexCloseOnlineRecords", []))
                 if not r50.empty and not rm.empty and not rs.empty and "EOD_PE" in r50.columns:
+                    # Oldest -> newest first, so the "latest" value below is really the latest session
+                    r50, rm, rs = (sort_by_date(r50, "P6 NIFTY50"), sort_by_date(rm, "P6 MIDCAP"),
+                                   sort_by_date(rs, "P6 SMALLCAP"))
                     pe50 = pd.to_numeric(r50["EOD_PE"], errors="coerce").dropna()
                     pb50 = pd.to_numeric(r50["EOD_PB"], errors="coerce").dropna()
                     pem = pd.to_numeric(rm["EOD_PE"], errors="coerce").dropna()
@@ -614,11 +652,19 @@ def run_daily():
                             "small_r": float(pes.iloc[-1] / pes.median()),
                         }
                         VALUATION_CACHE_PATH.write_text(json.dumps(val_cache), encoding="utf-8")
+                    else:
+                        warn(f"P6: too few valid P/E rows (NIFTY50={len(pe50)}, need >500)")
+                else:
+                    warn(f"P6: response has no usable EOD_PE rows (columns: {list(r50.columns)[:6]})")
+            else:
+                got = {"NIFTY 50": j50, "MIDCAP 150": jm, "SMALLCAP 250": js}
+                why = "; ".join(f"{k}: {nse.reason(p)}" for k, p in p_paths.items() if not got[k])
+                warn(f"P6: NSE history fetch failed ({why})")
         if val_cache and (today - dt.date.fromisoformat(val_cache["as_of"])).days <= 10:
             p6_s, p6_r = score_p6_valuation(val_cache["pe_pct"], val_cache["pb_pct"], val_cache["mid_r"], val_cache["small_r"])
             results["P6"] = PillarResult("P6", p6_s, 10, f"PE%={val_cache['pe_pct']:.1f}, PB%={val_cache['pb_pct']:.1f} (as of {val_cache['as_of']})", p6_r)
         else:
-            results["P6"] = PillarResult("P6", None, 10, "NSE historical P/E API blocked/empty on runner IP", "DATA MISSING")
+            results["P6"] = PillarResult("P6", None, 10, "5Y NSE P/E & P/B history unavailable or stale (see log for HTTP status)", "DATA MISSING")
     except Exception as e:
         results["P6"] = PillarResult("P6", None, 10, f"P6 error: {e}", "DATA MISSING")
 
@@ -690,7 +736,9 @@ def run_daily():
             else:
                 results["P9"] = PillarResult("P9", None, 7, "NSE Option Chain OI empty", "DATA MISSING")
         else:
-            results["P9"] = PillarResult("P9", None, 7, "NSE Option Chain API blocked on runner IP", "DATA MISSING")
+            oc_reason = nse.reason("/api/option-chain-indices?symbol=NIFTY")
+            warn(f"P9: NSE option chain unavailable ({oc_reason})")
+            results["P9"] = PillarResult("P9", None, 7, f"NSE Option Chain unavailable ({oc_reason})", "DATA MISSING")
     except Exception as e:
         results["P9"] = PillarResult("P9", None, 7, f"P9 error: {e}", "DATA MISSING")
 
@@ -710,8 +758,9 @@ def run_daily():
                 results["P10"] = PillarResult("P10", None, 5, f"events_calendar.json >90d old ({upd})", "DATA MISSING")
             else:
                 ev_dates = [dt.date.fromisoformat(str(x["date"])[:10]) for x in ev.get("events", []) if isinstance(x, dict) and x.get("date")]
-                in_win = any(1 <= (d - today).days <= 7 for d in ev_dates)
-                results["P10"] = PillarResult("P10", 2 if in_win else 5, 5, f"Event window={in_win}", "Major event in T+1..T+5" if in_win else "No shock or major event")
+                in_win = any(1 <= (d - today).days <= EVENT_WINDOW_DAYS for d in ev_dates)
+                results["P10"] = PillarResult("P10", 2 if in_win else 5, 5, f"Event window={in_win}",
+                                              f"Major event within {EVENT_WINDOW_DAYS} calendar days" if in_win else "No shock or major event")
         else:
             results["P10"] = PillarResult("P10", None, 5, "events_calendar.json missing", "DATA MISSING")
     except Exception as e:
@@ -721,7 +770,8 @@ def run_daily():
     safety_miss = any(results[k].score is None for k in SAFETY_PILLARS) or div_fail
     miss_non_safety = sum(PILLAR_MAX[k] for k in PILLAR_MAX if k not in SAFETY_PILLARS and results[k].score is None)
     avail = [r for r in results.values() if r.score is not None]
-    raw_score = math.floor(sum(r.score for r in avail) / sum(r.max_score for r in avail) * 100) if avail else 0
+    avail_max = sum(r.max_score for r in avail)
+    raw_score = math.floor(sum(r.score for r in avail) / avail_max * 100) if avail else 0
 
     if safety_miss or miss_non_safety > 20:
         status = "INCOMPLETE"
@@ -782,7 +832,7 @@ def run_daily():
     lines = [
         f"# NIRMAN 360 Market Index Report ({RULE_VERSION})",
         f"- **As of:** {now_ist.strftime('%d-%b-%Y %H:%M IST')} | **Market:** Open | **Rule:** {RULE_VERSION}",
-        f"- **Raw:** {raw_score}/100{' (provisional)' if status == 'INCOMPLETE' else ''} | **Smoothed (3-day):** {smoothed if smoothed is not None else 'suppressed'} | **Final:** {final_score if final_score is not None else 'suppressed'} | **Band:** {band or 'suppressed'} | **Previous band:** {prev_band or 'None'} | **Exposure target:** {f'{exposure}%' if exposure is not None else 'suppressed'}",
+        f"- **Raw:** {raw_score}/100 (based on {avail_max}/100 pillar points){' (provisional)' if status == 'INCOMPLETE' else ''} |**Smoothed (3-day):** {smoothed if smoothed is not None else 'suppressed'} | **Final:** {final_score if final_score is not None else 'suppressed'} | **Band:** {band or 'suppressed'} | **Previous band:** {prev_band or 'None'} | **Exposure target:** {f'{exposure}%' if exposure is not None else 'suppressed'}",
         f"- **Caps ON:** {caps_str} | **Warnings:** {warn_str} | **Data status:** {status}",
         f"- **Missing:** {', '.join(miss_list) if miss_list else 'None'}",
         "",

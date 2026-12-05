@@ -1,21 +1,68 @@
 # NIRMAN 360 — Market Index & Stock Scanner
 
-A disciplined, rules-based analytical framework for Indian equities (Nifty 50 / Nifty 500) designed for drawdown protection and systematic stock shortlisting.
+A rules-based analytical framework for Indian equities (Nifty 50 / Nifty 500), built for drawdown control and systematic stock shortlisting.
 
-> **Disclaimer:** Personal analytical framework only — NOT SEBI-registered investment advice.
+> **Disclaimer:** Personal analytical framework only. Not SEBI-registered investment advice. Past performance does not guarantee future returns.
 
-## Automated Schedule (Mon–Fri, IST)
-- **19:30 IST** — `nirman360_engine.py` → updates `reports/latest_report.md` & `data/nirman360_daily_log.csv` (Market Index v4.0: 10 pillars, caps, 3-day smoothing, hysteresis, exposure target).
-- **19:45 IST** — `scanner.py` → updates `reports/top_stocks.md` & `data/stock_scanner.csv` (Nifty 500 Stock Scanner v1.2: 4 hard gates, 5 pillars, Setup, Entry Zone, 2×ATR(14) Stop-Loss, ₹1L budget cap, 10% single-stock cap, max 2 stocks/sector).
-- **Manual** — `backtest.py` → updates `reports/backtest_report.md` & `data/backtest_trades.csv` (5-year historical backtest + 10,000-run 5-day block-bootstrap stress test).
+## What is in the repo
 
-## Risk Limits
-- Per-trade risk: `≤ 1%` of capital (`2×ATR(14)` trailing stop)
-- Single stock cap: `≤ 10%` of capital
-- Single sector cap: `≤ 25%` (enforced as max 2 stocks/sector in scanner)
-- Pre-entry manual check: ASM/GSM status, Promoter Pledge `≤ 25%`, and upcoming earnings window.
+- **Market index engine** (`nirman360_engine.py`): 10 pillars, scored 0–100, mapped to a band and an exposure target (rules v4.0).
+- **Stock scanner** (`scanner.py`): Nifty 500 screen with a Stage-1 technical score, P4 fundamentals for the top 40, and a budget-capped trade plan.
+- **Backtest** (`backtest.py`): 5-year test of the Stage-1 technical rules, with a block-bootstrap check.
 
-## Known Limitations
-- NSE runner IPs may intermittently block P6 (5Y Valuation) and P9 (Option Chain); P5/P7 require 20–26 sessions of accumulated daily history in `data/`.
-- `backtest.py` uses current Nifty 500 constituents (significant survivorship bias) and Stage-1 technical rules only.
-- 
+## Workflows (GitHub Actions)
+
+| Workflow | When | Writes |
+|---|---|---|
+| `nirman360_daily.yml` | Mon–Fri 19:30 IST, or manual | `reports/latest_report.md`, `data/nirman360_daily_log.csv`, `data/state.json` |
+| `scanner.yml` | Mon–Fri 19:45 IST, or manual | `reports/top_stocks.md`, `data/stock_scanner.csv` |
+| `backtest.yml` | Manual only | `reports/backtest_report.md`, `data/backtest_trades.csv` |
+
+All three share one concurrency group (`nirman360-repo-write`), so they never write to the branch at the same time. Each commit step skips the commit when nothing changed, and otherwise runs `git pull --rebase` before pushing.
+
+The workflows live in `.github/workflows/`. GitHub ignores any YAML file at the repo root.
+
+## Setup
+
+No secrets are needed.
+
+```bash
+pip install -r requirements.txt
+python nirman360_engine.py --selftest   # rule tests, no network
+python nirman360_engine.py              # daily report + CSV log
+python scanner.py                       # stock scan
+python backtest.py                      # 5-year backtest (slow)
+```
+
+## How the engine behaves
+
+- **One session, one update.** Re-running on the same date replaces that day's log row and starts again from the pre-day state. Streak counters and the 3-day smoothing are applied once per session.
+- **Status:** `FULL`, `PARTIAL`, `LOW CONFIDENCE` or `INCOMPLETE`, based on how many pillar points are missing. The safety pillars (P1, P2, P4) must be present for a final band.
+- **Raw score** uses only the pillars that have data. The report states "based on X/100 pillar points" next to it. Read that note before using the raw number.
+- **History-based pillars fill in over time:** P5 (FII/DII flows) needs 20 sessions of history; P7 (turnover) needs 26.
+- **NSE-dependent pillars:** P6 (valuation) and P9 (option chain) use NSE endpoints, which often block cloud IPs. When they fail, the pillar is marked missing, and the Actions log shows the HTTP status or error. The token and full URLs are never logged.
+- **P10 (events and shock):** a one-day Brent move of 5% or more, or a one-day VIX rise of 15% or more, starts a 3-day shock window. A major event within the next 7 calendar days (`events_calendar.json`) also sets the flag.
+
+## How the scanner behaves
+
+- Every Nifty 500 name that passes the technical gates gets a Stage-1 score. P4 fundamentals are fetched only for the top 40 by Stage-1 score, so a name outside that group has no P4 and cannot reach the watchlist.
+- A name with more than 1 missing P4 input is marked `P4_INCOMPLETE`. It stays out of the watchlist and trade plan and is listed under Data Quality.
+- **Trade plan:** ₹1 lakh total budget, 1% risk per trade, at most 10% of capital in one stock, stop at Close − 2×ATR(14), at most 2 names per sector, at most 10 names. The plan shows total spend and the total loss if every stop is hit.
+- **Sector** comes from Yahoo Finance. Names with no sector share an `Unknown` bucket, so at most 2 of them can be in the plan.
+- **Crash cap:** if Nifty 50 is below its 200-day average and at least 10% below its 52-week high, the scanner gives no fresh buys.
+- The pre-entry checks (ASM/GSM status, promoter pledge ≤ 25%, results date) are manual. The report includes a checklist for them.
+
+## How to read the backtest
+
+- It tests the **Stage-1 technical rules only**. P4 fundamentals are not included, because free sources do not give point-in-time fundamentals.
+- **Survivorship bias is significant.** The universe is today's Nifty 500 applied to past dates. Real CAGR would be lower than the figure shown.
+- The **block-bootstrap section** resamples observed 5-day portfolio return blocks. It shows a historical range, not the probability of future profit.
+
+## Known limits
+
+- Data comes from Yahoo Finance and NSE's public endpoints. Both are unofficial and can change or block requests.
+- The build environment for this version could not reach either endpoint. Live behaviour (especially P6, P9 and the P3 sector tickers) has not been verified end to end.
+- P3 uses two sector tickers, `NIFTY_POWER.NS` and `NIFTY_CONSR_DURBL.NS`, that still need checking against Yahoo.
+- P10 treats a 5% Brent move as a shock in both directions. A fall in Brent is usually good for India, so this may need to change. This is an open design choice.
+- The engine and the scanner define the crash cap with different inputs, so they are not identical.
+- `requirements.txt` sets minimum versions only. Pin exact versions once a run is confirmed.
