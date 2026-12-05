@@ -2,7 +2,7 @@ name: NIRMAN 360 Stock Scanner
 
 on:
   schedule:
-    # 19:45 IST = 14:15 UTC (Mon-Fri)
+    # 19:45 IST = 14:15 UTC (Monday to Friday)
     - cron: "15 14 * * 1-5"
   workflow_dispatch:
 
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nirman-scanner
+  group: nirman360-repo-write
   cancel-in-progress: false
 
 jobs:
@@ -33,127 +33,16 @@ jobs:
       - name: Run scanner
         run: python scanner.py
 
-      - name: Commit results
+      - name: Commit and push results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add reports data universe
           if git diff --cached --quiet; then
-            echo "Koi change nahi."
+            echo "No changes to commit."
           else
             git commit -m "Scanner run $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git pull --rebase --autostash origin main
-          git push
-          
-            git push
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
           
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
