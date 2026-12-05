@@ -1,6 +1,13 @@
+
 #!/usr/bin/env python3
 """
-NIRMAN 360 — 5-Year Historical Backtest + 10,000-Run Monte Carlo Simulation
+NIRMAN 360 — 5-Year Historical Backtest + 10,000-Run Block-Bootstrap Stress Test (v1.1)
+Fixes:
+  1. Explicitly discloses all entry filters including Structure >= 7 (Breakout or Range HH+HL).
+  2. Replaces single-trade shuffle with 5-day Block-Bootstrap Monte Carlo on actual daily
+     portfolio returns (preserves multi-stock crash correlation & volatility clustering).
+  3. Honest, transparent disclosure of significant survivorship bias & missing historical P4.
+Execution: Signal at T close -> Trade at T+1 Open (zero lookahead).
 Outputs: reports/backtest_report.md , data/backtest_trades.csv
 """
 
@@ -15,6 +22,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+# ============================== CONFIG ==============================
 UNIVERSE_FILE = "universe/nifty500.csv"
 NSE_N500_URL = "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv"
 REPORT_FILE = "reports/backtest_report.md"
@@ -27,10 +35,12 @@ START_CAPITAL = 100_000.0
 RISK_PCT = 0.01
 MAX_STOCK_PCT = 0.10
 MAX_POSITIONS = 10
-COST_PER_SIDE = 0.0025
+COST_PER_SIDE = 0.0025      # 0.20% brokerage/taxes + 0.05% slippage
 MIN_TURNOVER_CR = 10.0
 MIN_STAGE1_SCORE = 60
+MIN_STRUCT_PTS = 7          # Breakout (10) or Range HH+HL (7)
 MONTE_CARLO_RUNS = 10_000
+BLOCK_SIZE_DAYS = 5         # 5-session blocks preserve crash correlation
 
 RS_BENCH = "^CRSLDX"
 CRASH_INDEX = "^NSEI"
@@ -133,7 +143,7 @@ def precompute_signals(df, bench_close):
     p5 = p5a + p5b
 
     stage1 = p1 + p2 + p3 + p5
-    eligible = (c > s200) & (t_cr >= MIN_TURNOVER_CR) & (stage1 >= MIN_STAGE1_SCORE) & (struct_pts >= 7)
+    eligible = (c > s200) & (t_cr >= MIN_TURNOVER_CR) & (stage1 >= MIN_STAGE1_SCORE) & (struct_pts >= MIN_STRUCT_PTS)
 
     return pd.DataFrame({
         "Open": o, "Close": c, "ATR14": atr, "RS63": rs63,
@@ -141,14 +151,19 @@ def precompute_signals(df, bench_close):
     }, index=df.index)
 
 
-def run_monte_carlo(trade_returns_pct: np.ndarray, runs: int = MONTE_CARLO_RUNS):
-    if len(trade_returns_pct) < 10:
+def run_block_bootstrap_mc(daily_returns: np.ndarray, runs: int = MONTE_CARLO_RUNS, block: int = BLOCK_SIZE_DAYS):
+    """5-day block bootstrap on actual daily portfolio returns (preserves crash correlation)."""
+    n = len(daily_returns)
+    if n < 60:
         return None
     rng = np.random.default_rng(42)
-    n = len(trade_returns_pct)
-    port_r = (trade_returns_pct / 100.0) * MAX_STOCK_PCT
-    idx = rng.integers(0, n, size=(runs, n))
-    sampled = port_r[idx]
+    n_blocks = math.ceil(n / block)
+    max_start = n - block
+    starts = rng.integers(0, max_start + 1, size=(runs, n_blocks))
+    offsets = np.arange(block)
+    # Build (runs, n_blocks * block) index matrix and slice to exact length n
+    idx = (starts[:, :, None] + offsets[None, None, :]).reshape(runs, -1)[:, :n]
+    sampled = daily_returns[idx]
     curves = START_CAPITAL * np.cumprod(1.0 + sampled, axis=1)
     peaks = np.maximum.accumulate(curves, axis=1)
     dds = (curves / peaks - 1.0) * 100.0
@@ -160,7 +175,7 @@ def run_monte_carlo(trade_returns_pct: np.ndarray, runs: int = MONTE_CARLO_RUNS)
         "p95_end": float(np.percentile(end_vals, 95)),
         "median_dd": float(np.median(max_dds)),
         "p95_worst_dd": float(np.percentile(max_dds, 5)),
-        "prob_profit": float((end_vals > START_CAPITAL).mean() * 100.0),
+        "pct_above_start": float((end_vals > START_CAPITAL).mean() * 100.0),
     }
 
 
@@ -310,12 +325,14 @@ def main():
     pf = gross_win / gross_loss if gross_loss > 0 else 0.0
     avg_hold = float(tdf["HoldDays"].mean()) if n_trades else 0.0
 
-    mc = run_monte_carlo(tdf["Return_pct"].values) if n_trades else None
+    mc = run_block_bootstrap_mc(daily_r.values)
 
     lines = [
-        "# NIRMAN 360 — 5-Year Backtest & 10,000-Run Monte Carlo Report",
+        "# NIRMAN 360 — 5-Year Backtest & Block-Bootstrap Stress Test (v1.1)",
         f"**Run:** {now:%d %b %Y, %H:%M IST} · **Test Period:** {eq_s.index[0].date()} to {eq_s.index[-1].date()} ({years:.1f} years)  ",
-        f"**Rules Tested:** Stage-1 ≥ {MIN_STAGE1_SCORE}/75 · Close > SMA200 · 20d Turnover ≥ ₹10 Cr · 2×ATR(14) Trailing Stop · 1% Risk & 10% Cap · 0.25% Cost/Slippage per side",
+        f"**Rules Tested:** Stage-1 ≥ {MIN_STAGE1_SCORE}/75 · Structure ≥ {MIN_STRUCT_PTS} (Breakout or Range HH+HL) · "
+        f"Close > SMA200 · 20d Turnover ≥ ₹{MIN_TURNOVER_CR:.0f} Cr · Market Crash Cap · "
+        f"2×ATR(14) Trailing Stop · 1% Risk & 10% Cap (max {MAX_POSITIONS} positions) · 0.25% Cost/Slippage per side",
         "",
         "## 1. Strategy vs Nifty 500 Buy & Hold (₹1,00,000 Start)",
         "| Metric | NIRMAN 360 Scanner | Nifty 500 Buy & Hold |",
@@ -334,24 +351,26 @@ def main():
         f"- **Profit Factor:** {pf:.2f}",
         f"- **Average Holding Period:** {avg_hold:.1f} days",
         "",
-        f"## 3. Monte Carlo Stress Test ({MONTE_CARLO_RUNS:,} Random Runs)",
+        f"## 3. Block-Bootstrap Stress Test ({MONTE_CARLO_RUNS:,} Runs, {BLOCK_SIZE_DAYS}-Day Portfolio Blocks)",
+        "_Note: Resamples observed historical 5-day portfolio return blocks (preserves crash correlation). This is a historical stress range, NOT a true future profit probability._",
     ]
     if mc:
         lines += [
-            f"- **Probability of Profit:** {mc['prob_profit']:.1f}%",
+            f"- **Resampled Paths Above Start:** {mc['pct_above_start']:.1f}%",
             f"- **Median Ending Value:** ₹{mc['median_end']:,.0f}",
             f"- **Worst-Case (5th Percentile) Ending Value:** ₹{mc['p05_end']:,.0f}",
             f"- **Median Max Drawdown:** {mc['median_dd']:.2f}%",
             f"- **Worst-Case (95% Confidence) Max Drawdown:** {mc['p95_worst_dd']:.2f}%",
         ]
     else:
-        lines.append("_Insufficient trades for Monte Carlo simulation._")
+        lines.append("_Insufficient daily returns for block-bootstrap stress test._")
 
     lines += [
         "",
-        "## 4. Honest Limitations",
-        "- Current Nifty 500 constituent list use ki gayi hai (delisted stocks unavailable on free Yahoo Finance — halka survivorship bias ho sakta hai).",
-        "- Historical point-in-time P4 fundamentals free API par nahi milte, isliye yeh backtest Stage-1 Technical + Liquidity + Crash Cap + Trailing Stop rules par hai.",
+        "## 4. Critical Limitations & Biases (Read Before Trading)",
+        "- **Significant Survivorship Bias:** Current Nifty 500 constituents are used across the 5-year window because free Yahoo Finance data excludes historically delisted or demoted Nifty 500 stocks. Real-world CAGR would be meaningfully lower than shown above.",
+        "- **Technical-Only Backtest:** Point-in-time historical P4 fundamentals are not available via free APIs; live `scanner.py` additionally enforces P4 fundamentals and a 2-stock/sector cap.",
+        "- **Binary Crash Cap Only:** This backtest uses only the binary Crash Cap, not the full NIRMAN 360 v4.0 Market Index exposure scaling (0%–100%).",
         "",
         "_Disclaimer: Yeh ek personal analytical backtest hai, SEBI-registered investment advice nahi. Past performance future returns ki guarantee nahi hai._",
     ]
@@ -362,128 +381,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
