@@ -1,15 +1,18 @@
 
 #!/usr/bin/env python3
 """
-NIRMAN 360 — Automatic Stock Scanner (v1.2, Production-Hardened)
-Fixes:
-  1. Strict ₹1,00,000 total portfolio allocation cap in Trade Plan (never over-allocates).
-  2. Strict Sector Cap (max 2 stocks per sector / <= 20% per sector) in Trade Plan.
-  3. Excludes stocks with >= 2 missing P4 fundamental fields from Watchlist/Trade Plan (no BEML-type leaks).
-  4. Keeps Setup label, Entry Zone (with H20 breakout trigger), and 10% single-stock cap.
-Outputs: reports/top_stocks.md , data/stock_scanner.csv
+NIRMAN 360 — Automatic Stock Scanner (v1.3)
+Changes in v1.3:
+  1. Buy-at price is the trigger you actually buy at (Breakout: close +1.5%, Range: 20-day high).
+     Qty is sized on that price, not on the close, so the 10% stock cap holds at the trigger.
+  2. Stop-loss = buy-at − 2×ATR14, the same rule the backtest uses (v1.2 used close − 2×ATR14).
+  3. Plan skips are listed with a reason (sector cap, price above 10% cap, budget).
+  4. Writes data/trade_plan.csv, which paper_trader.py reads.
+Kept from v1.2: ₹1,00,000 total cap, max 2 per sector, P4 exclusion, 10% single-stock cap.
+Outputs: reports/top_stocks.md, data/stock_scanner.csv, data/trade_plan.csv
 """
 
+import json
 import logging
 import math
 import os
@@ -27,6 +30,8 @@ UNIVERSE_FILE = "universe/nifty500.csv"
 NSE_N500_URL = "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv"
 REPORT_FILE = "reports/top_stocks.md"
 CSV_FILE = "data/stock_scanner.csv"
+PLAN_FILE = "data/trade_plan.csv"
+PLAN_META_FILE = "data/trade_plan_meta.json"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 PERIOD = "2y"
@@ -359,45 +364,65 @@ def score_p4(info):
 
 
 def trade_levels(r, remaining_budget):
+    """Buy-at trigger, stop and size. Stop = buy-at − 2×ATR14, the same rule the backtest uses."""
     close, atr, h20 = r["Close"], r["ATR14"], r["H20"]
-    stop = close - 2 * atr
-    risk_ps = close - stop
-    risk_pct = risk_ps / close * 100
+    buy_at = round(close * 1.015, 2) if r.get("Setup") == "Breakout" else round(h20, 2)
+    stop = round(buy_at - 2 * atr, 2)
+    risk_ps = buy_at - stop
+    risk_pct = risk_ps / buy_at * 100
     qty_risk = int((CAPITAL * RISK_PCT) // risk_ps) if risk_ps > 0 else 0
-    qty_cap = int((CAPITAL * MAX_STOCK_PCT) // close)
-    qty_rem = int(remaining_budget // close)
+    qty_cap = int((CAPITAL * MAX_STOCK_PCT) // buy_at)
+    qty_rem = int(remaining_budget // buy_at)
     qty = min(qty_risk, qty_cap, qty_rem)
-    if r.get("Setup") == "Breakout":
-        entry_zone = f"{close:.2f} – {close * 1.015:.2f}"
-    else:
-        entry_zone = f"{close:.2f} (BO > {h20:.2f})"
-    return entry_zone, round(stop, 2), round(risk_pct, 2), qty, round(qty * close, 2)
+    return buy_at, stop, round(risk_pct, 2), qty, round(qty * buy_at, 2)
 
 
 def build_trade_plan(watch):
-    """Selects portfolio-compliant trade plan: <= ₹1,00,000 total, <= 10% per stock, <= 2 stocks per sector."""
-    plan = []
+    """Portfolio-compliant plan: <= ₹1,00,000 total, <= 10% per stock, <= 2 per sector, max TOP_TRADE names.
+    Returns (plan, total_alloc, skipped) where skipped is a list of (symbol, reason)."""
+    plan, skipped = [], []
     sector_counts = Counter()
     total_alloc = 0.0
-    skipped_sector = []
 
     for r in watch:
-        if len(plan) >= TOP_TRADE or (CAPITAL - total_alloc) < r["Close"]:
-            continue
+        if len(plan) >= TOP_TRADE:
+            break
         sec = r.get("Sector", "Unknown")
         if sector_counts[sec] >= MAX_PER_SECTOR:
-            skipped_sector.append(f"{r['Symbol']} ({sec})")
+            skipped.append((r["Symbol"], f"sector cap ({sec})"))
             continue
-        entry_zone, stop, risk, qty, alloc = trade_levels(r, CAPITAL - total_alloc)
+        buy_at, stop, risk, qty, alloc = trade_levels(r, CAPITAL - total_alloc)
         if qty <= 0:
+            if buy_at > CAPITAL * MAX_STOCK_PCT:
+                why = f"₹{buy_at:,.0f} par 10% cap (₹{CAPITAL * MAX_STOCK_PCT:,.0f}) me 1 share nahi"
+            elif CAPITAL - total_alloc < buy_at:
+                why = "budget bacha nahi"
+            else:
+                why = "risk limit me fit nahi"
+            skipped.append((r["Symbol"], why))
             continue
         sector_counts[sec] += 1
         total_alloc += alloc
         plan.append({
             "Symbol": r["Symbol"], "Sector": sec, "Setup": r["Setup"], "Score": r["Final"],
-            "Entry": entry_zone, "Stop": stop, "Risk": risk, "Qty": qty, "Alloc": alloc,
+            "Buy_at": buy_at, "Stop": stop, "ATR14": round(r["ATR14"], 2),
+            "Risk": risk, "Qty": qty, "Alloc": alloc,
         })
-    return plan, round(total_alloc, 2), skipped_sector
+    return plan, round(total_alloc, 2), skipped
+
+
+PLAN_COLS = ["plan_date", "Symbol", "Sector", "Setup", "Score", "Buy_at", "Stop", "ATR14", "Qty", "Alloc", "Risk_pct"]
+
+
+def write_plan_csv(plan, last_bar):
+    """Machine-readable plan for paper_trader.py. Overwritten every run; header only when Crash Cap is ON."""
+    os.makedirs(os.path.dirname(PLAN_FILE), exist_ok=True)
+    rows = [{"plan_date": str(last_bar), "Symbol": p["Symbol"], "Sector": p["Sector"], "Setup": p["Setup"],
+             "Score": p["Score"], "Buy_at": p["Buy_at"], "Stop": p["Stop"], "ATR14": p["ATR14"],
+             "Qty": p["Qty"], "Alloc": p["Alloc"], "Risk_pct": p["Risk"]} for p in plan]
+    pd.DataFrame(rows, columns=PLAN_COLS).to_csv(PLAN_FILE, index=False)
+    with open(PLAN_META_FILE, "w", encoding="utf-8") as f:
+        json.dump({"plan_date": str(last_bar), "orders": len(rows)}, f)
 
 
 def md_table(headers, rows):
@@ -426,7 +451,8 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     partial = [f"{r['Symbol']} ({r['P4_missing']})" for r in scored if r.get("P4_missing")]
     coverage = len(prices) / max(len(universe), 1)
 
-    plan, total_alloc, skipped_sector = ([], 0.0, []) if crash_on else build_trade_plan(watch)
+    plan, total_alloc, skipped = ([], 0.0, []) if crash_on else build_trade_plan(watch)
+    write_plan_csv(plan, last_bar)
 
     banners = []
     if crash_on:
@@ -436,7 +462,7 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     if now.weekday() < 5 and last_bar < now.date():
         banners.append(f"CHECK: last bar {last_bar}, aaj {now.date()}. Market holiday ya stale data ho sakta hai.")
 
-    L = ["# NIRMAN 360 — Top Stocks (v1.2)", ""]
+    L = ["# NIRMAN 360 — Top Stocks (v1.3)", ""]
     L.append(f"**Run:** {now:%d %b %Y, %H:%M} IST (approx) · **Data as of:** {last_bar}  ")
     L.append(f"**Universe:** {len(universe)} · **Data mila:** {len(prices)} · "
              f"**Gates pass:** {n_pass} · **P4 valid scored:** {len(scored)} · **P4 incomplete excluded:** {len(p4_excluded)}")
@@ -468,14 +494,17 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     if crash_on:
         L.append("_Trade plan suspended — Crash Cap ON._")
     else:
+        L.append("**Buy at:** Breakout = close +1.5% · Range = 20-din high (breakout trigger). "
+                 "**Stop-loss** = Buy at − 2×ATR14 (backtest wala rule). Buy at se 1% se zyada upar khule to skip karo.")
+        L.append("")
         L.append(md_table(
-            ["#", "Symbol", "Sector", "Setup", "Score", "Entry Zone", "Stop-Loss", "Risk %", "Qty", "Alloc (₹)"],
-            [[i, p["Symbol"], p["Sector"], p["Setup"], p["Score"], p["Entry"], f"{p['Stop']:.2f}",
+            ["#", "Symbol", "Sector", "Setup", "Score", "Buy at (₹)", "Stop-Loss (₹)", "Risk %", "Qty", "Alloc (₹)"],
+            [[i, p["Symbol"], p["Sector"], p["Setup"], p["Score"], f"{p['Buy_at']:.2f}", f"{p['Stop']:.2f}",
               f"{p['Risk']:.2f}%", p["Qty"], f"₹{p['Alloc']:,.0f}"] for i, p in enumerate(plan, 1)]))
         L.append(f"**Total Allocated:** ₹{total_alloc:,.0f} / ₹{CAPITAL:,.0f} ({total_alloc / CAPITAL * 100:.1f}%) · "
                  f"**Cash Buffer:** ₹{CAPITAL - total_alloc:,.0f}")
-        if skipped_sector:
-            L.append(f"**Sector-cap skipped (>{MAX_PER_SECTOR} in same sector):** {', '.join(skipped_sector[:10])}")
+        if skipped:
+            L.append("**Plan se bahar (reason):** " + "; ".join(f"{s} — {why}" for s, why in skipped[:15]))
     L.append("")
 
     L.append("## 5. 30-Second Manual Check (Trade Plan stocks)")

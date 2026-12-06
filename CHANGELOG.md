@@ -1,6 +1,41 @@
 # Changelog
 
-## Current build
+## Build 2: scanner v1.3 + paper trader
+
+### Scanner (`scanner.py`, v1.3)
+
+- **Buy-at price is the trigger.** Breakout names: close +1.5%. Range names: 20-day high. Qty is sized on this price, not the close. Before this, three names (EIHOTEL, INDHOTEL, MAHABANK) went slightly over the 10% cap at the breakout price.
+- **Stop = buy-at − 2×ATR14.** This matches `backtest.py`. Before, it was close − 2×ATR14, so the stop was too close for Range names.
+- **Skip reasons.** Names left out of the plan are listed with a reason: sector cap, price above the 10% cap, or budget.
+- **`data/trade_plan.csv` and `data/trade_plan_meta.json`** are written each run for the paper trader.
+
+### Paper trader (`paper_trader.py`, new)
+
+- Forward test of the plan with no real money. Replays daily bars after the last processed date.
+- Entry: buy-stop at Buy-at, filled at max(open, Buy-at). Skipped if the open is more than 1% above Buy-at. Orders last one session.
+- Exit: intraday stop at the stop level, or at the open if the open gaps below it. Stop trails to the highest close − 2×ATR14.
+- Costs 0.25% per side. Max 10 positions. Start ₹1 lakh.
+- Idempotent: re-running on the same bars changes nothing. State file is the single source.
+- Outputs: `data/paper_state.json`, `data/paper_trades.csv`, `data/paper_equity.csv`, `reports/paper_trading.md`.
+- Self-test: `python paper_trader.py --selftest` (12 checks, no network).
+
+### Workflow
+
+- `scanner.yml` runs the paper trader after the scanner. The paper steps use `continue-on-error`, so a paper-trade failure does not block the scanner's commit.
+
+### Verification in this build
+
+- Paper trader self-test: 12/12 pass.
+- Offline end-to-end on a copy: scanner plan from the real Dec 4 CSV, then two runs with mocked Yahoo bars (Monday fills, Tuesday gap stop-out), then an idempotent re-run. All checks pass.
+- Scanner v1.3 plan rebuilt from the real Dec 4 CSV: same 10 names, total ₹94,913, no name over the 10% cap at buy-at, worst-case loss ₹5,581 (5.58%).
+- Not verified: live Yahoo data in the paper trader. The first scheduled run on GitHub is the real test.
+
+### Not changed
+
+- The backtest still opens at the next day's open. The paper trader enters only at the trigger. The difference is documented in the README and the paper report.
+
+## Build 1: current base
+
 
 Base: the uploaded `nirman360-index-main` (engine v4.0, scanner, backtest, workflows). The changes below are on top of it. No Telegram code is included.
 
