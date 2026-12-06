@@ -1,6 +1,6 @@
-# NIRMAN 360 — Top Stocks (v1.2)
+# NIRMAN 360 — Top Stocks (v1.3)
 
-**Run:** 05 Dec 2026, 20:39 IST (approx) · **Data as of:** 2026-12-04  
+**Run:** 06 Dec 2026, 20:57 IST (approx) · **Data as of:** 2026-12-04  
 **Universe:** 501 · **Data mila:** 500 · **Gates pass:** 239 · **P4 valid scored:** 40 · **P4 incomplete excluded:** 0
 
 ## 1. Market Gate
@@ -57,21 +57,23 @@ Crash Cap: **OFF**
 | 40 | CYIENT | Industrials | Range HH+HL | B+ Watchlist | 77 | 22 | 21 | 15 | 11 | 8 | 1332.10 |
 
 ## 4. Auto Trade Plan — Budget-Capped (₹1,00,000 max · 1% risk · 10% stock cap · max 2/sector)
-| # | Symbol | Sector | Setup | Score | Entry Zone | Stop-Loss | Risk % | Qty | Alloc (₹) |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | CUPID | Consumer Defensive | Breakout | 94 | 439.90 – 446.50 | 406.78 | 7.53% | 22 | ₹9,678 |
-| 2 | KOTAKBANK | Financial Services | Breakout | 93 | 529.95 – 537.90 | 506.13 | 4.49% | 18 | ₹9,539 |
-| 3 | PETRONET | Energy | Breakout | 93 | 345.00 – 350.17 | 330.04 | 4.34% | 28 | ₹9,660 |
-| 4 | EIHOTEL | Consumer Cyclical | Range HH+HL | 91 | 351.25 (BO > 364.70) | 329.51 | 6.19% | 28 | ₹9,835 |
-| 5 | ACE | Industrials | Range HH+HL | 91 | 1320.70 (BO > 1368.00) | 1234.62 | 6.52% | 7 | ₹9,245 |
-| 6 | MAHABANK | Financial Services | Range HH+HL | 91 | 99.99 (BO > 101.42) | 93.69 | 6.30% | 100 | ₹9,999 |
-| 7 | INDHOTEL | Consumer Cyclical | Range HH+HL | 88 | 905.85 (BO > 925.75) | 862.59 | 4.78% | 11 | ₹9,964 |
-| 8 | IGIL | Basic Materials | Range HH+HL | 87 | 500.15 (BO > 503.00) | 458.83 | 8.26% | 19 | ₹9,503 |
-| 9 | HINDUNILVR | Consumer Defensive | Breakout | 86 | 2207.00 – 2240.10 | 2105.78 | 4.59% | 4 | ₹8,828 |
-| 10 | ACUTAAS | Basic Materials | Range HH+HL | 86 | 4179.90 (BO > 4232.80) | 3892.06 | 6.89% | 2 | ₹8,360 |
+**Buy at:** Breakout = close +1.5% · Range = 20-din high (breakout trigger). **Stop-loss** = Buy at − 2×ATR14 (backtest wala rule). Buy at se 1% se zyada upar khule to skip karo.
 
-**Total Allocated:** ₹94,611 / ₹100,000 (94.6%) · **Cash Buffer:** ₹5,389
-**Sector-cap skipped (>2 in same sector):** GROWW (Financial Services), MCX (Financial Services), ANGELONE (Financial Services), BANKINDIA (Financial Services), ITCHOTELS (Consumer Cyclical), BANKBARODA (Financial Services), HDFCBANK (Financial Services)
+| # | Symbol | Sector | Setup | Score | Buy at (₹) | Stop-Loss (₹) | Risk % | Qty | Alloc (₹) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | CUPID | Consumer Defensive | Breakout | 94 | 446.50 | 413.38 | 7.42% | 22 | ₹9,823 |
+| 2 | KOTAKBANK | Financial Services | Breakout | 93 | 537.90 | 514.08 | 4.43% | 18 | ₹9,682 |
+| 3 | PETRONET | Energy | Breakout | 93 | 350.17 | 335.21 | 4.27% | 28 | ₹9,805 |
+| 4 | EIHOTEL | Consumer Cyclical | Range HH+HL | 91 | 364.70 | 342.96 | 5.96% | 27 | ₹9,847 |
+| 5 | ACE | Industrials | Range HH+HL | 91 | 1368.00 | 1281.92 | 6.29% | 7 | ₹9,576 |
+| 6 | MAHABANK | Financial Services | Range HH+HL | 91 | 101.42 | 95.12 | 6.21% | 98 | ₹9,939 |
+| 7 | INDHOTEL | Consumer Cyclical | Range HH+HL | 88 | 925.75 | 882.49 | 4.67% | 10 | ₹9,258 |
+| 8 | IGIL | Basic Materials | Range HH+HL | 87 | 503.00 | 461.68 | 8.21% | 19 | ₹9,557 |
+| 9 | HINDUNILVR | Consumer Defensive | Breakout | 86 | 2240.10 | 2138.88 | 4.52% | 4 | ₹8,960 |
+| 10 | ACUTAAS | Basic Materials | Range HH+HL | 86 | 4232.80 | 3944.96 | 6.80% | 2 | ₹8,466 |
+
+**Total Allocated:** ₹94,913 / ₹100,000 (94.9%) · **Cash Buffer:** ₹5,087
+**Plan se bahar (reason):** PTCIL — ₹28,039 par 10% cap (₹10,000) me 1 share nahi; DIVISLAB — ₹13,034 par 10% cap (₹10,000) me 1 share nahi; GROWW — sector cap (Financial Services); MCX — sector cap (Financial Services); ANGELONE — sector cap (Financial Services); BANKINDIA — sector cap (Financial Services); ITCHOTELS — sector cap (Consumer Cyclical); NAVINFLUOR — ₹10,910 par 10% cap (₹10,000) me 1 share nahi; BANKBARODA — sector cap (Financial Services); HDFCBANK — sector cap (Financial Services)
 
 ## 5. 30-Second Manual Check (Trade Plan stocks)
 - [ ] **CUPID** (Consumer Defensive): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/CUPID/)
