@@ -33,6 +33,14 @@ jobs:
       - name: Run scanner
         run: python scanner.py
 
+      - name: Paper trader self-test (no network)
+        continue-on-error: true
+        run: python paper_trader.py --selftest
+
+      - name: Paper trader update
+        continue-on-error: true
+        run: python paper_trader.py
+
       - name: Commit and push results
         run: |
           git config user.name "github-actions[bot]"
@@ -41,8 +49,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Scanner run $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "Scanner + paper trade run $(date -u +'%Y-%m-%d %H:%M UTC')"
             git pull --rebase origin "$GITHUB_REF_NAME"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
-          
