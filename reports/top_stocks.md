@@ -1,91 +1,91 @@
 # NIRMAN 360 — Top Stocks (v1.3)
 
-**Run:** 06 Dec 2026, 20:57 IST (approx) · **Data as of:** 2026-12-04  
-**Universe:** 501 · **Data mila:** 500 · **Gates pass:** 239 · **P4 valid scored:** 40 · **P4 incomplete excluded:** 0
+**Run:** 07 Dec 2026, 19:48 IST (approx) · **Data as of:** 2026-12-07  
+**Universe:** 501 · **Data mila:** 500 · **Gates pass:** 241 · **P4 valid scored:** 40 · **P4 incomplete excluded:** 0
 
 ## 1. Market Gate
-Nifty 50: close **25,699** · SMA200 **24,004** · 52W high se **-2.4%**  
+Nifty 50: close **25,921** · SMA200 **24,004** · 52W high se **-1.5%**  
 Crash Cap: **OFF**
 
 ## 2. Gate Rejects
-- Trend: 242
+- Trend: 239
 - Clean Data: 13
-- Liquidity: 6
+- Liquidity: 7
 
 ## 3. Watchlist (score ≥ 65 & P4 missing ≤ 1)
 | # | Symbol | Sector | Setup | Band | Score | P1 | P2 | P3 | P4 | P5 | Close |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | CUPID | Consumer Defensive | Breakout | A+ Leader | 94 | 25 | 25 | 15 | 21 | 8 | 439.90 |
-| 2 | KOTAKBANK | Financial Services | Breakout | A+ Leader | 93 | 25 | 25 | 13 | 20 | 10 | 529.95 |
-| 3 | PETRONET | Energy | Breakout | A+ Leader | 93 | 25 | 25 | 13 | 20 | 10 | 345.00 |
-| 4 | EIHOTEL | Consumer Cyclical | Range HH+HL | A+ Leader | 91 | 22 | 25 | 15 | 21 | 8 | 351.25 |
-| 5 | ACE | Industrials | Range HH+HL | A+ Leader | 91 | 22 | 25 | 11 | 25 | 8 | 1320.70 |
-| 6 | MAHABANK | Financial Services | Range HH+HL | A+ Leader | 91 | 22 | 25 | 11 | 25 | 8 | 99.99 |
-| 7 | PTCIL | Industrials | Breakout | A+ Leader | 90 | 25 | 25 | 15 | 17 | 8 | 27625.00 |
-| 8 | DIVISLAB | Healthcare | Breakout | A+ Leader | 90 | 25 | 25 | 11 | 21 | 8 | 12841.00 |
-| 9 | GROWW | Financial Services | Breakout | A+ Leader | 90 | 25 | 25 | 7 | 25 | 8 | 241.09 |
-| 10 | MCX | Financial Services | Breakout | A+ Leader | 89 | 25 | 25 | 11 | 20 | 8 | 4112.30 |
-| 11 | ANGELONE | Financial Services | Range HH+HL | A+ Leader | 88 | 22 | 25 | 11 | 22 | 8 | 389.45 |
-| 12 | BANKINDIA | Financial Services | Range HH+HL | A+ Leader | 88 | 22 | 25 | 11 | 22 | 8 | 168.59 |
-| 13 | INDHOTEL | Consumer Cyclical | Range HH+HL | A+ Leader | 88 | 22 | 22 | 11 | 23 | 10 | 905.85 |
-| 14 | ITCHOTELS | Consumer Cyclical | Range HH+HL | A+ Leader | 87 | 22 | 25 | 15 | 17 | 8 | 198.64 |
-| 15 | IGIL | Basic Materials | Range HH+HL | A+ Leader | 87 | 22 | 25 | 15 | 20 | 5 | 500.15 |
-| 16 | NAVINFLUOR | Basic Materials | Range HH+HL | A+ Leader | 87 | 22 | 25 | 11 | 21 | 8 | 10699.00 |
-| 17 | HINDUNILVR | Consumer Defensive | Breakout | A+ Leader | 86 | 25 | 21 | 15 | 15 | 10 | 2207.00 |
-| 18 | BANKBARODA | Financial Services | Range HH+HL | A+ Leader | 86 | 22 | 25 | 11 | 20 | 8 | 289.00 |
-| 19 | HDFCBANK | Financial Services | Range HH+HL | A+ Leader | 86 | 20 | 25 | 11 | 20 | 10 | 862.10 |
-| 20 | ACUTAAS | Basic Materials | Range HH+HL | A+ Leader | 86 | 22 | 22 | 13 | 21 | 8 | 4179.90 |
-| 21 | BOSCHLTD | Consumer Cyclical | Range HH+HL | A+ Leader | 86 | 22 | 18 | 15 | 21 | 10 | 53995.00 |
-| 22 | ICICIBANK | Financial Services | Range HH+HL | A+ Leader | 86 | 22 | 21 | 11 | 22 | 10 | 1663.00 |
-| 23 | AXISBANK | Financial Services | Range HH+HL | A+ Leader | 86 | 22 | 21 | 11 | 22 | 10 | 1443.00 |
-| 24 | UNIONBANK | Financial Services | Range HH+HL | A+ Leader | 86 | 22 | 21 | 13 | 22 | 8 | 208.97 |
-| 25 | ANTHEM | Healthcare | Range HH+HL | A+ Leader | 85 | 22 | 21 | 15 | 19 | 8 | 1042.40 |
-| 26 | FLUOROCHEM | Basic Materials | Breakout | A+ Leader | 84 | 25 | 21 | 13 | 17 | 8 | 5180.30 |
-| 27 | SHYAMMETL | Basic Materials | Range HH+HL | A+ Leader | 84 | 22 | 22 | 13 | 19 | 8 | 1344.40 |
-| 28 | AUROPHARMA | Healthcare | Breakout | A+ Leader | 84 | 25 | 21 | 9 | 19 | 10 | 1901.60 |
-| 29 | FORCEMOT | Consumer Cyclical | Range HH+HL | A+ Leader | 83 | 20 | 25 | 15 | 15 | 8 | 22945.00 |
-| 30 | ASAHIINDIA | Consumer Cyclical | Range HH+HL | A+ Leader | 83 | 22 | 25 | 11 | 17 | 8 | 1164.80 |
-| 31 | AETHER | Basic Materials | Range HH+HL | A+ Leader | 83 | 22 | 21 | 15 | 17 | 8 | 1871.80 |
-| 32 | BLUESTARCO | Industrials | Range HH+HL | A+ Leader | 83 | 20 | 25 | 11 | 19 | 8 | 1763.00 |
-| 33 | ABDL | Consumer Defensive | Range HH+HL | A+ Leader | 82 | 22 | 25 | 15 | 12 | 8 | 876.10 |
-| 34 | SANSERA | Consumer Cyclical | Range HH+HL | A+ Leader | 82 | 22 | 25 | 11 | 16 | 8 | 5100.10 |
-| 35 | MANKIND | Healthcare | Range HH+HL | A+ Leader | 82 | 22 | 18 | 15 | 17 | 10 | 2750.00 |
-| 36 | BEML | Industrials | Range HH+HL | A+ Leader | 81 | 22 | 25 | 11 | 15 | 8 | 2355.60 |
-| 37 | GLENMARK | Healthcare | Breakout | B+ Watchlist | 78 | 25 | 25 | 11 | 9 | 8 | 3015.60 |
-| 38 | WOCKPHARMA | Healthcare | Range HH+HL | B+ Watchlist | 78 | 22 | 25 | 13 | 10 | 8 | 2403.30 |
-| 39 | DLF | Real Estate | Range HH+HL | B+ Watchlist | 78 | 22 | 25 | 11 | 10 | 10 | 799.00 |
-| 40 | CYIENT | Industrials | Range HH+HL | B+ Watchlist | 77 | 22 | 21 | 15 | 11 | 8 | 1332.10 |
+| 1 | BANKINDIA | Financial Services | Breakout | A+ Leader | 93 | 25 | 25 | 13 | 22 | 8 | 175.29 |
+| 2 | GESHIP | Industrials | Breakout | A+ Leader | 93 | 25 | 22 | 13 | 25 | 8 | 1722.70 |
+| 3 | MAHABANK | Financial Services | Range HH+HL | A+ Leader | 93 | 22 | 25 | 13 | 25 | 8 | 98.90 |
+| 4 | CUPID | Consumer Defensive | Breakout | A+ Leader | 92 | 25 | 25 | 13 | 21 | 8 | 453.75 |
+| 5 | ACUTAAS | Basic Materials | Breakout | A+ Leader | 92 | 25 | 25 | 13 | 21 | 8 | 4337.00 |
+| 6 | ACE | Industrials | Range HH+HL | A+ Leader | 91 | 22 | 25 | 11 | 25 | 8 | 1343.30 |
+| 7 | NAVINFLUOR | Basic Materials | Breakout | A+ Leader | 90 | 25 | 25 | 11 | 21 | 8 | 11049.00 |
+| 8 | SAILIFE | Healthcare | Breakout | A+ Leader | 90 | 25 | 25 | 11 | 21 | 8 | 1982.30 |
+| 9 | BANKBARODA | Financial Services | Breakout | A+ Leader | 89 | 25 | 25 | 11 | 20 | 8 | 292.35 |
+| 10 | DIVISLAB | Healthcare | Range HH+HL | A+ Leader | 89 | 22 | 25 | 11 | 21 | 10 | 12875.00 |
+| 11 | BOSCHLTD | Consumer Cyclical | Breakout | A+ Leader | 89 | 25 | 18 | 15 | 21 | 10 | 56300.00 |
+| 12 | KOTAKBANK | Financial Services | Range HH+HL | A+ Leader | 88 | 22 | 25 | 11 | 20 | 10 | 522.40 |
+| 13 | ANGELONE | Financial Services | Range HH+HL | A+ Leader | 88 | 22 | 25 | 11 | 22 | 8 | 384.50 |
+| 14 | INDHOTEL | Consumer Cyclical | Range HH+HL | A+ Leader | 88 | 22 | 22 | 11 | 23 | 10 | 906.90 |
+| 15 | GAIL | Utilities | Breakout | A+ Leader | 88 | 25 | 15 | 15 | 23 | 10 | 196.41 |
+| 16 | IGIL | Basic Materials | Range HH+HL | A+ Leader | 87 | 22 | 25 | 15 | 20 | 5 | 486.15 |
+| 17 | EIHOTEL | Consumer Cyclical | Range HH+HL | A+ Leader | 87 | 22 | 25 | 11 | 21 | 8 | 353.45 |
+| 18 | PRIVISCL | Basic Materials | Breakout | A+ Leader | 86 | 25 | 21 | 15 | 17 | 8 | 3894.50 |
+| 19 | FLUOROCHEM | Basic Materials | Breakout | A+ Leader | 86 | 25 | 21 | 15 | 17 | 8 | 5397.40 |
+| 20 | ANTHEM | Healthcare | Breakout | A+ Leader | 86 | 25 | 21 | 13 | 19 | 8 | 1101.60 |
+| 21 | HDFCBANK | Financial Services | Range HH+HL | A+ Leader | 86 | 20 | 25 | 11 | 20 | 10 | 869.00 |
+| 22 | MCX | Financial Services | Range HH+HL | A+ Leader | 86 | 22 | 25 | 11 | 20 | 8 | 4072.00 |
+| 23 | JYOTICNC | Industrials | Breakout | A+ Leader | 85 | 25 | 25 | 15 | 12 | 8 | 1183.50 |
+| 24 | ITCHOTELS | Consumer Cyclical | Range HH+HL | A+ Leader | 85 | 22 | 25 | 13 | 17 | 8 | 196.99 |
+| 25 | HINDUNILVR | Consumer Defensive | Breakout | A+ Leader | 84 | 25 | 21 | 13 | 15 | 10 | 2227.90 |
+| 26 | LAURUSLABS | Healthcare | Breakout | A+ Leader | 84 | 25 | 25 | 7 | 19 | 8 | 2752.00 |
+| 27 | SHYAMMETL | Basic Materials | Range HH+HL | A+ Leader | 84 | 22 | 22 | 13 | 19 | 8 | 1353.90 |
+| 28 | WOCKPHARMA | Healthcare | Breakout | A+ Leader | 83 | 25 | 25 | 15 | 10 | 8 | 2502.10 |
+| 29 | FORCEMOT | Consumer Cyclical | Range HH+HL | A+ Leader | 83 | 20 | 25 | 15 | 15 | 8 | 22720.00 |
+| 30 | ASAHIINDIA | Consumer Cyclical | Range HH+HL | A+ Leader | 83 | 22 | 25 | 11 | 17 | 8 | 1185.40 |
+| 31 | AETHER | Basic Materials | Range HH+HL | A+ Leader | 83 | 22 | 21 | 15 | 17 | 8 | 1878.90 |
+| 32 | CYIENT | Industrials | Breakout | A+ Leader | 82 | 25 | 25 | 15 | 9 | 8 | 1384.80 |
+| 33 | SANSERA | Consumer Cyclical | Range HH+HL | A+ Leader | 82 | 22 | 25 | 11 | 16 | 8 | 5132.60 |
+| 34 | BEML | Industrials | Range HH+HL | A+ Leader | 81 | 22 | 25 | 11 | 15 | 8 | 2435.40 |
+| 35 | BBOX | Technology | Breakout | A+ Leader | 81 | 25 | 20 | 15 | 16 | 5 | 1046.65 |
+| 36 | ABDL | Consumer Defensive | Range HH+HL | B+ Watchlist | 78 | 22 | 25 | 11 | 12 | 8 | 859.50 |
+| 37 | COHANCE | Healthcare | Breakout | B+ Watchlist | 76 | 25 | 25 | 15 | 6 | 5 | 549.35 |
+| 38 | RBLBANK | Financial Services | Breakout | B+ Watchlist | 76 | 25 | 17 | 15 | 11 | 8 | 416.80 |
+| 39 | GLENMARK | Healthcare | Range HH+HL | B+ Watchlist | 75 | 22 | 25 | 11 | 9 | 8 | 2977.00 |
+| 40 | DRREDDY | Healthcare | Breakout | B+ Watchlist | 71 | 25 | 19 | 11 | 6 | 10 | 1437.00 |
 
 ## 4. Auto Trade Plan — Budget-Capped (₹1,00,000 max · 1% risk · 10% stock cap · max 2/sector)
 **Buy at:** Breakout = close +1.5% · Range = 20-din high (breakout trigger). **Stop-loss** = Buy at − 2×ATR14 (backtest wala rule). Buy at se 1% se zyada upar khule to skip karo.
 
 | # | Symbol | Sector | Setup | Score | Buy at (₹) | Stop-Loss (₹) | Risk % | Qty | Alloc (₹) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | CUPID | Consumer Defensive | Breakout | 94 | 446.50 | 413.38 | 7.42% | 22 | ₹9,823 |
-| 2 | KOTAKBANK | Financial Services | Breakout | 93 | 537.90 | 514.08 | 4.43% | 18 | ₹9,682 |
-| 3 | PETRONET | Energy | Breakout | 93 | 350.17 | 335.21 | 4.27% | 28 | ₹9,805 |
-| 4 | EIHOTEL | Consumer Cyclical | Range HH+HL | 91 | 364.70 | 342.96 | 5.96% | 27 | ₹9,847 |
-| 5 | ACE | Industrials | Range HH+HL | 91 | 1368.00 | 1281.92 | 6.29% | 7 | ₹9,576 |
-| 6 | MAHABANK | Financial Services | Range HH+HL | 91 | 101.42 | 95.12 | 6.21% | 98 | ₹9,939 |
-| 7 | INDHOTEL | Consumer Cyclical | Range HH+HL | 88 | 925.75 | 882.49 | 4.67% | 10 | ₹9,258 |
-| 8 | IGIL | Basic Materials | Range HH+HL | 87 | 503.00 | 461.68 | 8.21% | 19 | ₹9,557 |
-| 9 | HINDUNILVR | Consumer Defensive | Breakout | 86 | 2240.10 | 2138.88 | 4.52% | 4 | ₹8,960 |
-| 10 | ACUTAAS | Basic Materials | Range HH+HL | 86 | 4232.80 | 3944.96 | 6.80% | 2 | ₹8,466 |
+| 1 | BANKINDIA | Financial Services | Breakout | 93 | 177.92 | 166.90 | 6.19% | 56 | ₹9,964 |
+| 2 | GESHIP | Industrials | Breakout | 93 | 1748.54 | 1644.36 | 5.96% | 5 | ₹8,743 |
+| 3 | MAHABANK | Financial Services | Range HH+HL | 93 | 101.42 | 95.18 | 6.15% | 98 | ₹9,939 |
+| 4 | CUPID | Consumer Defensive | Breakout | 92 | 460.56 | 427.52 | 7.17% | 21 | ₹9,672 |
+| 5 | ACUTAAS | Basic Materials | Breakout | 92 | 4402.05 | 4109.19 | 6.65% | 2 | ₹8,804 |
+| 6 | ACE | Industrials | Range HH+HL | 91 | 1368.00 | 1282.32 | 6.26% | 7 | ₹9,576 |
+| 7 | SAILIFE | Healthcare | Breakout | 90 | 2012.03 | 1875.85 | 6.77% | 4 | ₹8,048 |
+| 8 | INDHOTEL | Consumer Cyclical | Range HH+HL | 88 | 925.75 | 883.63 | 4.55% | 10 | ₹9,258 |
+| 9 | GAIL | Utilities | Breakout | 88 | 199.36 | 190.68 | 4.35% | 50 | ₹9,968 |
+| 10 | IGIL | Basic Materials | Range HH+HL | 87 | 503.40 | 461.64 | 8.30% | 19 | ₹9,565 |
 
-**Total Allocated:** ₹94,913 / ₹100,000 (94.9%) · **Cash Buffer:** ₹5,087
-**Plan se bahar (reason):** PTCIL — ₹28,039 par 10% cap (₹10,000) me 1 share nahi; DIVISLAB — ₹13,034 par 10% cap (₹10,000) me 1 share nahi; GROWW — sector cap (Financial Services); MCX — sector cap (Financial Services); ANGELONE — sector cap (Financial Services); BANKINDIA — sector cap (Financial Services); ITCHOTELS — sector cap (Consumer Cyclical); NAVINFLUOR — ₹10,910 par 10% cap (₹10,000) me 1 share nahi; BANKBARODA — sector cap (Financial Services); HDFCBANK — sector cap (Financial Services)
+**Total Allocated:** ₹93,535 / ₹100,000 (93.5%) · **Cash Buffer:** ₹6,465
+**Plan se bahar (reason):** NAVINFLUOR — ₹11,215 par 10% cap (₹10,000) me 1 share nahi; BANKBARODA — sector cap (Financial Services); DIVISLAB — ₹12,926 par 10% cap (₹10,000) me 1 share nahi; BOSCHLTD — ₹57,144 par 10% cap (₹10,000) me 1 share nahi; KOTAKBANK — sector cap (Financial Services); ANGELONE — sector cap (Financial Services)
 
 ## 5. 30-Second Manual Check (Trade Plan stocks)
-- [ ] **CUPID** (Consumer Defensive): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/CUPID/)
-- [ ] **KOTAKBANK** (Financial Services): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/KOTAKBANK/)
-- [ ] **PETRONET** (Energy): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/PETRONET/)
-- [ ] **EIHOTEL** (Consumer Cyclical): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/EIHOTEL/)
-- [ ] **ACE** (Industrials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/ACE/)
+- [ ] **BANKINDIA** (Financial Services): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/BANKINDIA/)
+- [ ] **GESHIP** (Industrials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/GESHIP/)
 - [ ] **MAHABANK** (Financial Services): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/MAHABANK/)
-- [ ] **INDHOTEL** (Consumer Cyclical): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/INDHOTEL/)
-- [ ] **IGIL** (Basic Materials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/IGIL/)
-- [ ] **HINDUNILVR** (Consumer Defensive): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/HINDUNILVR/)
+- [ ] **CUPID** (Consumer Defensive): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/CUPID/)
 - [ ] **ACUTAAS** (Basic Materials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/ACUTAAS/)
+- [ ] **ACE** (Industrials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/ACE/)
+- [ ] **SAILIFE** (Healthcare): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/SAILIFE/)
+- [ ] **INDHOTEL** (Consumer Cyclical): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/INDHOTEL/)
+- [ ] **GAIL** (Utilities): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/GAIL/)
+- [ ] **IGIL** (Basic Materials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/IGIL/)
 
 ## 6. Data Quality
 - Data missing (NO_DATA): 1 — BAGMANE

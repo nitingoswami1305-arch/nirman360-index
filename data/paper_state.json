@@ -1,88 +1,116 @@
 {
  "start_date": "2026-12-04",
- "last_bar": "2026-12-04",
- "cash": 100000.0,
- "positions": {},
+ "last_bar": "2026-12-07",
+ "cash": 72019.42319580079,
+ "positions": {
+  "CUPID": {
+   "qty": 22,
+   "entry_date": "2026-12-07",
+   "entry_px": 446.5,
+   "entry_cost": 9847.557499999999,
+   "stop": 420.705918827638,
+   "high_close": 453.75,
+   "last_close": 453.75
+  },
+  "IGIL": {
+   "qty": 19,
+   "entry_date": "2026-12-07",
+   "entry_px": 503.0,
+   "entry_cost": 9580.8925,
+   "stop": 461.68,
+   "high_close": 503.0,
+   "last_close": 486.1499938964844
+  },
+  "ACUTAAS": {
+   "qty": 2,
+   "entry_date": "2026-12-07",
+   "entry_px": 4265.39990234375,
+   "entry_cost": 8552.126804199219,
+   "stop": 4044.1340256714807,
+   "high_close": 4337.0,
+   "last_close": 4337.0
+  }
+ },
  "pending": [
   {
-   "Symbol": "CUPID",
-   "plan_date": "2026-12-04",
-   "Buy_at": 446.5,
-   "Stop": 413.38,
-   "ATR14": 16.56,
-   "Qty": 22
+   "Symbol": "BANKINDIA",
+   "plan_date": "2026-12-07",
+   "Buy_at": 177.92,
+   "Stop": 166.9,
+   "ATR14": 5.51,
+   "Qty": 56
   },
   {
-   "Symbol": "KOTAKBANK",
-   "plan_date": "2026-12-04",
-   "Buy_at": 537.9,
-   "Stop": 514.08,
-   "ATR14": 11.91,
-   "Qty": 18
-  },
-  {
-   "Symbol": "PETRONET",
-   "plan_date": "2026-12-04",
-   "Buy_at": 350.17,
-   "Stop": 335.21,
-   "ATR14": 7.48,
-   "Qty": 28
-  },
-  {
-   "Symbol": "EIHOTEL",
-   "plan_date": "2026-12-04",
-   "Buy_at": 364.7,
-   "Stop": 342.96,
-   "ATR14": 10.87,
-   "Qty": 27
-  },
-  {
-   "Symbol": "ACE",
-   "plan_date": "2026-12-04",
-   "Buy_at": 1368.0,
-   "Stop": 1281.92,
-   "ATR14": 43.04,
-   "Qty": 7
+   "Symbol": "GESHIP",
+   "plan_date": "2026-12-07",
+   "Buy_at": 1748.54,
+   "Stop": 1644.36,
+   "ATR14": 52.09,
+   "Qty": 5
   },
   {
    "Symbol": "MAHABANK",
-   "plan_date": "2026-12-04",
+   "plan_date": "2026-12-07",
    "Buy_at": 101.42,
-   "Stop": 95.12,
-   "ATR14": 3.15,
+   "Stop": 95.18,
+   "ATR14": 3.12,
    "Qty": 98
   },
   {
-   "Symbol": "INDHOTEL",
-   "plan_date": "2026-12-04",
-   "Buy_at": 925.75,
-   "Stop": 882.49,
-   "ATR14": 21.63,
-   "Qty": 10
-  },
-  {
-   "Symbol": "IGIL",
-   "plan_date": "2026-12-04",
-   "Buy_at": 503.0,
-   "Stop": 461.68,
-   "ATR14": 20.66,
-   "Qty": 19
-  },
-  {
-   "Symbol": "HINDUNILVR",
-   "plan_date": "2026-12-04",
-   "Buy_at": 2240.1,
-   "Stop": 2138.88,
-   "ATR14": 50.61,
-   "Qty": 4
+   "Symbol": "CUPID",
+   "plan_date": "2026-12-07",
+   "Buy_at": 460.56,
+   "Stop": 427.52,
+   "ATR14": 16.52,
+   "Qty": 21
   },
   {
    "Symbol": "ACUTAAS",
-   "plan_date": "2026-12-04",
-   "Buy_at": 4232.8,
-   "Stop": 3944.96,
-   "ATR14": 143.92,
+   "plan_date": "2026-12-07",
+   "Buy_at": 4402.05,
+   "Stop": 4109.19,
+   "ATR14": 146.43,
    "Qty": 2
+  },
+  {
+   "Symbol": "ACE",
+   "plan_date": "2026-12-07",
+   "Buy_at": 1368.0,
+   "Stop": 1282.32,
+   "ATR14": 42.84,
+   "Qty": 7
+  },
+  {
+   "Symbol": "SAILIFE",
+   "plan_date": "2026-12-07",
+   "Buy_at": 2012.03,
+   "Stop": 1875.85,
+   "ATR14": 68.09,
+   "Qty": 4
+  },
+  {
+   "Symbol": "INDHOTEL",
+   "plan_date": "2026-12-07",
+   "Buy_at": 925.75,
+   "Stop": 883.63,
+   "ATR14": 21.06,
+   "Qty": 10
+  },
+  {
+   "Symbol": "GAIL",
+   "plan_date": "2026-12-07",
+   "Buy_at": 199.36,
+   "Stop": 190.68,
+   "ATR14": 4.34,
+   "Qty": 50
+  },
+  {
+   "Symbol": "IGIL",
+   "plan_date": "2026-12-07",
+   "Buy_at": 503.4,
+   "Stop": 461.64,
+   "ATR14": 20.88,
+   "Qty": 19
   }
  ],
  "closed": [],
@@ -93,6 +121,13 @@
    "open_value": 0.0,
    "equity": 100000.0,
    "bench_close": 24066.25
+  },
+  {
+   "date": "2026-12-07",
+   "cash": 72019.42,
+   "open_value": 27893.35,
+   "equity": 99912.77,
+   "bench_close": 24236.9
   }
  ]
 }
