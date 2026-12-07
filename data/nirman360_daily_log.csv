@@ -1,10 +1,2 @@
-date_ist,rule_version,status,p1,p2,p4,p8,raw_score
-30-Nov-2026 20:58 IST,v4.0,PARTIAL,15,12,6,7,83
-30-Nov-2026 21:23 IST,INCOMPLETE,67,,,,,None,Defensive-led,15,12,4,6,,,,7,,0
-01-Dec-2026 19:46 IST,INCOMPLETE,66,,,,,None,Defensive-led,14,13,4,6,,,,6,,0
-01-Dec-2026 20:00 IST,INCOMPLETE,66,,,,,None,Defensive-led,14,13,4,6,,,,6,,0
-01-Dec-2026 21:38 IST,INCOMPLETE,67,,,,,None,Defensive-led,14,13,4,6,,,,5,,2
-02-Dec-2026 20:22 IST,INCOMPLETE,60,,,,,None,Defensive-led,14,9,4,6,,,,4,,2
-02-Dec-2026 21:47 IST,INCOMPLETE,60,,,,,None,Defensive-led,14,9,4,6,,,,4,,2
-03-Dec-2026 21:58 IST,INCOMPLETE,60,,,,,None,Defensive-led,14,9,4,6,,,,4,,2
-04-Dec-2026 20:35 IST,INCOMPLETE,56,,,,,None,Defensive-led,14,9,4,6,,,,4,,0
+date_ist,trade_date,rule_version,status,raw,smoothed,final,band,exposure,caps,warnings,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10
+07-Dec-2026 20:32 IST,2026-12-07,v4.0,INCOMPLETE,56,,,,,None,Defensive-led,14,10,4,6,,,,3,,0
