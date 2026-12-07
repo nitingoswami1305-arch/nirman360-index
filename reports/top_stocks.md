@@ -1,6 +1,6 @@
 # NIRMAN 360 — Top Stocks (v1.3)
 
-**Run:** 07 Dec 2026, 19:48 IST (approx) · **Data as of:** 2026-12-07  
+**Run:** 07 Dec 2026, 20:53 IST (approx) · **Data as of:** 2026-12-07  
 **Universe:** 501 · **Data mila:** 500 · **Gates pass:** 241 · **P4 valid scored:** 40 · **P4 incomplete excluded:** 0
 
 ## 1. Market Gate
