@@ -1,16 +1,16 @@
 {
  "start_date": "2026-12-04",
- "last_bar": "2026-12-08",
- "cash": 25241.269445800797,
+ "last_bar": "2026-12-09",
+ "cash": 9696.959095800798,
  "positions": {
   "CUPID": {
    "qty": 22,
    "entry_date": "2026-12-07",
    "entry_px": 446.5,
    "entry_cost": 9847.557499999999,
-   "stop": 420.705918827638,
-   "high_close": 453.75,
-   "last_close": 443.5
+   "stop": 433.32984575481055,
+   "high_close": 469.5,
+   "last_close": 469.5
   },
   "IGIL": {
    "qty": 19,
@@ -19,52 +19,43 @@
    "entry_cost": 9580.8925,
    "stop": 461.68077282773913,
    "high_close": 503.0,
-   "last_close": 476.25
+   "last_close": 487.3500061035156
   },
   "ACUTAAS": {
    "qty": 2,
    "entry_date": "2026-12-07",
    "entry_px": 4265.39990234375,
    "entry_cost": 8552.126804199219,
-   "stop": 4049.9958949315533,
-   "high_close": 4337.0,
-   "last_close": 4295.2001953125
+   "stop": 4068.881930246208,
+   "high_close": 4350.0,
+   "last_close": 4350.0
   },
   "BANKINDIA": {
    "qty": 56,
    "entry_date": "2026-12-08",
    "entry_px": 177.92,
    "entry_cost": 9988.428799999998,
-   "stop": 166.89999999999998,
-   "high_close": 177.92,
-   "last_close": 176.07000732421875
-  },
-  "GESHIP": {
-   "qty": 5,
-   "entry_date": "2026-12-08",
-   "entry_px": 1748.54,
-   "entry_cost": 8764.55675,
-   "stop": 1644.36,
-   "high_close": 1748.54,
-   "last_close": 1656.199951171875
+   "stop": 169.7975086919203,
+   "high_close": 181.57000732421875,
+   "last_close": 181.57000732421875
   },
   "MAHABANK": {
    "qty": 98,
    "entry_date": "2026-12-08",
    "entry_px": 101.42,
    "entry_cost": 9964.007899999999,
-   "stop": 95.18,
-   "high_close": 101.42,
-   "last_close": 100.12000274658203
+   "stop": 98.7862100448204,
+   "high_close": 105.69999694824219,
+   "last_close": 105.69999694824219
   },
   "SAILIFE": {
    "qty": 4,
    "entry_date": "2026-12-08",
    "entry_px": 2012.03,
    "entry_cost": 8068.2402999999995,
-   "stop": 1875.9334593836793,
+   "stop": 1878.9832015398003,
    "high_close": 2012.03,
-   "last_close": 2007.699951171875
+   "last_close": 2004.199951171875
   },
   "GAIL": {
    "qty": 50,
@@ -73,92 +64,132 @@
    "entry_cost": 9992.92,
    "stop": 192.2088694108656,
    "high_close": 201.0,
-   "last_close": 201.0
+   "last_close": 198.5
+  },
+  "GESHIP": {
+   "qty": 5,
+   "entry_date": "2026-12-09",
+   "entry_px": 1725.0,
+   "entry_cost": 8646.5625,
+   "stop": 1614.06,
+   "high_close": 1725.9000244140625,
+   "last_close": 1725.9000244140625
+  },
+  "BANKBARODA": {
+   "qty": 33,
+   "entry_date": "2026-12-09",
+   "entry_px": 296.84,
+   "entry_cost": 9820.209299999999,
+   "stop": 282.03999999999996,
+   "high_close": 296.84,
+   "last_close": 294.5
+  },
+  "SANSERA": {
+   "qty": 1,
+   "entry_date": "2026-12-09",
+   "entry_px": 5265.62,
+   "entry_cost": 5278.784049999999,
+   "stop": 5021.18715567964,
+   "high_close": 5391.7998046875,
+   "last_close": 5391.7998046875
   }
  },
  "pending": [
   {
-   "Symbol": "BANKINDIA",
-   "plan_date": "2026-12-08",
-   "Buy_at": 178.71,
-   "Stop": 167.25,
-   "ATR14": 5.73,
-   "Qty": 55
+   "Symbol": "MAHABANK",
+   "plan_date": "2026-12-09",
+   "Buy_at": 107.29,
+   "Stop": 100.37,
+   "ATR14": 3.46,
+   "Qty": 93
   },
   {
    "Symbol": "GESHIP",
-   "plan_date": "2026-12-08",
-   "Buy_at": 1725.0,
-   "Stop": 1614.06,
-   "ATR14": 55.47,
+   "plan_date": "2026-12-09",
+   "Buy_at": 1750.0,
+   "Stop": 1632.1,
+   "ATR14": 58.95,
    "Qty": 5
   },
   {
-   "Symbol": "SAILIFE",
-   "plan_date": "2026-12-08",
-   "Buy_at": 2037.82,
-   "Stop": 1901.72,
-   "ATR14": 68.05,
+   "Symbol": "HCLTECH",
+   "plan_date": "2026-12-09",
+   "Buy_at": 1628.67,
+   "Stop": 1531.45,
+   "ATR14": 48.61,
+   "Qty": 6
+  },
+  {
+   "Symbol": "BANKINDIA",
+   "plan_date": "2026-12-09",
+   "Buy_at": 183.47,
+   "Stop": 171.69,
+   "ATR14": 5.89,
+   "Qty": 54
+  },
+  {
+   "Symbol": "ZENTEC",
+   "plan_date": "2026-12-09",
+   "Buy_at": 2046.85,
+   "Stop": 1894.79,
+   "ATR14": 76.03,
    "Qty": 4
   },
   {
-   "Symbol": "BANKBARODA",
-   "plan_date": "2026-12-08",
-   "Buy_at": 296.84,
-   "Stop": 282.04,
-   "ATR14": 7.4,
-   "Qty": 33
-  },
-  {
-   "Symbol": "ACUTAAS",
-   "plan_date": "2026-12-08",
-   "Buy_at": 4359.0,
-   "Stop": 4072.0,
-   "ATR14": 143.5,
-   "Qty": 2
-  },
-  {
-   "Symbol": "GAIL",
-   "plan_date": "2026-12-08",
-   "Buy_at": 204.01,
-   "Stop": 195.21,
-   "ATR14": 4.4,
-   "Qty": 49
-  },
-  {
    "Symbol": "SANSERA",
-   "plan_date": "2026-12-08",
-   "Buy_at": 5265.62,
-   "Stop": 4913.98,
-   "ATR14": 175.82,
+   "plan_date": "2026-12-09",
+   "Buy_at": 5472.68,
+   "Stop": 5102.06,
+   "ATR14": 185.31,
    "Qty": 1
   },
   {
    "Symbol": "CUPID",
-   "plan_date": "2026-12-08",
-   "Buy_at": 454.0,
-   "Stop": 420.7,
-   "ATR14": 16.65,
-   "Qty": 22
+   "plan_date": "2026-12-09",
+   "Buy_at": 476.54,
+   "Stop": 440.36,
+   "ATR14": 18.09,
+   "Qty": 20
   },
   {
-   "Symbol": "CPPLUS",
-   "plan_date": "2026-12-08",
-   "Buy_at": 4592.47,
-   "Stop": 4261.19,
-   "ATR14": 165.64,
+   "Symbol": "PETRONET",
+   "plan_date": "2026-12-09",
+   "Buy_at": 351.85,
+   "Stop": 336.71,
+   "ATR14": 7.57,
+   "Qty": 28
+  },
+  {
+   "Symbol": "ACUTAAS",
+   "plan_date": "2026-12-09",
+   "Buy_at": 4377.0,
+   "Stop": 4095.88,
+   "ATR14": 140.56,
    "Qty": 2
   },
   {
-   "Symbol": "ASAHIINDIA",
-   "plan_date": "2026-12-08",
-   "Buy_at": 1258.3,
-   "Stop": 1187.2,
-   "ATR14": 35.55,
-   "Qty": 7
+   "Symbol": "ETERNAL",
+   "plan_date": "2026-12-09",
+   "Buy_at": 408.39,
+   "Stop": 386.75,
+   "ATR14": 10.82,
+   "Qty": 24
   }
  ],
- "closed": [],
+ "closed": [
+  {
+   "Symbol": "GESHIP",
+   "EntryDate": "2026-12-08",
+   "EntryPx": 1748.54,
+   "ExitDate": "2026-12-09",
+   "ExitPx": 1644.36,
+   "Qty": 5,
+   "PnL_INR": -563.31,
+   "Return_pct": -6.43,
+   "HoldDays": 1,
+   "ExitReason": "STOP"
+  }
+ ],
  "equity": [
   {
    "date": "2026-12-04",
@@ -180,6 +211,13 @@
    "open_value": 73429.63,
    "equity": 98670.9,
    "bench_close": 24287.6
+  },
+  {
+   "date": "2026-12-09",
+   "cash": 9696.96,
+   "open_value": 90496.77,
+   "equity": 100193.73,
+   "bench_close": 24307.75
   }
  ]
 }
