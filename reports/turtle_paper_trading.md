@@ -1,0 +1,42 @@
+# NIRMAN 360 — Turtle v2 Paper Trading (S14 Champion: 50D High / 20D Low)
+Start: 2026-12-10 · Last bar: 2026-12-10 · Paper capital: ₹1,00,000 (no real money)
+
+⚠️ Sample chhota hai (0 closed trades). Ye ek live forward test hai (alag ₹1,00,000 virtual capital). Kam se kam 20+ trades ke baad real pattern dekhna.
+
+## 1. Summary
+| Metric | Value |
+|---|---|
+| Equity now | **₹100,000** |
+| Return since start | **+0.00%** |
+| Nifty 500 (same period) | +0.00% |
+| Max drawdown (paper equity) | 0.00% |
+| Closed trades | 0 |
+| Win rate | — |
+| Avg win / avg loss | — / — |
+| Profit factor | — |
+| Open positions | 0 / 5 |
+
+## 2. Open positions
+_Abhi koi open position nahi hai._
+
+## 3. Queued entries for next session (Max 5 Total Positions)
+| Symbol | Signal Close ₹ | 20D Low Stop ₹ | Qty (20%) |
+|---|---:|---:|---:|
+| CUPID | 470.10 | 351.85 | 42 |
+| SAILIFE | 2031.90 | 1738.00 | 9 |
+| CRAFTSMAN | 12739.00 | 10609.00 | 1 |
+| ETERNAL | 406.65 | 356.50 | 49 |
+| NH | 2089.50 | 1833.00 | 9 |
+| TRIDENT | 27.90 | 22.63 | 716 |
+| CENTRALBK | 35.89 | 31.92 | 557 |
+| BIOCON | 401.30 | 355.50 | 49 |
+_Next open par fill hoga (agar open signal close se 2% se zyada gap-up na ho)._
+
+## 4. Last 10 closed trades
+_Abhi koi trade band nahi hua._
+
+## 5. Rules used (S14 Champion — Independent Set)
+- **Entry:** Fresh 50-Day High breakout (`turtle_scanner.py`) -> enters at next session Open (skipped if >2% gap-up).
+- **Exit:** EOD Close < Previous 20-Day Low -> exits at next session Open.
+- **Sizing:** Max 5 positions · 20% equal weight each · 0.25% cost/slippage per side.
+- _Paper trading hai, asli paisa nahi. Investment advice nahi._

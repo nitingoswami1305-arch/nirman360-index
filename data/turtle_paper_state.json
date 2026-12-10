@@ -1,0 +1,75 @@
+{
+  "start_date": "2026-12-10",
+  "last_bar": "2026-12-10",
+  "cash": 100000.0,
+  "positions": {},
+  "pending_buys": [
+    {
+      "Symbol": "CUPID",
+      "plan_date": "2026-12-10",
+      "SignalClose": 470.1,
+      "Low20_Stop": 351.85,
+      "Qty": 42
+    },
+    {
+      "Symbol": "SAILIFE",
+      "plan_date": "2026-12-10",
+      "SignalClose": 2031.9,
+      "Low20_Stop": 1738.0,
+      "Qty": 9
+    },
+    {
+      "Symbol": "CRAFTSMAN",
+      "plan_date": "2026-12-10",
+      "SignalClose": 12739.0,
+      "Low20_Stop": 10609.0,
+      "Qty": 1
+    },
+    {
+      "Symbol": "ETERNAL",
+      "plan_date": "2026-12-10",
+      "SignalClose": 406.65,
+      "Low20_Stop": 356.5,
+      "Qty": 49
+    },
+    {
+      "Symbol": "NH",
+      "plan_date": "2026-12-10",
+      "SignalClose": 2089.5,
+      "Low20_Stop": 1833.0,
+      "Qty": 9
+    },
+    {
+      "Symbol": "TRIDENT",
+      "plan_date": "2026-12-10",
+      "SignalClose": 27.9,
+      "Low20_Stop": 22.63,
+      "Qty": 716
+    },
+    {
+      "Symbol": "CENTRALBK",
+      "plan_date": "2026-12-10",
+      "SignalClose": 35.89,
+      "Low20_Stop": 31.92,
+      "Qty": 557
+    },
+    {
+      "Symbol": "BIOCON",
+      "plan_date": "2026-12-10",
+      "SignalClose": 401.3,
+      "Low20_Stop": 355.5,
+      "Qty": 49
+    }
+  ],
+  "pending_sells": [],
+  "closed": [],
+  "equity": [
+    {
+      "date": "2026-12-10",
+      "cash": 100000.0,
+      "open_value": 0.0,
+      "equity": 100000.0,
+      "bench_close": 24111.9
+    }
+  ]
+}
