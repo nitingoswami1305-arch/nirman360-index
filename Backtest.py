@@ -12,6 +12,7 @@ Outputs: reports/backtest_report.md , data/backtest_trades.csv
 import logging
 import math
 import os
+import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -69,9 +70,43 @@ def load_universe():
     return [s for s in dict.fromkeys(syms) if s and s != "NAN"]
 
 
+def _clean_ohlcv(frame):
+    df = frame[["Open", "High", "Low", "Close", "Volume"]].astype(float).dropna(subset=["Close"])
+    if len(df) < 300:
+        return None
+    df["Open"] = df["Open"].fillna(df["Close"])
+    df["High"] = df["High"].fillna(df["Close"])
+    df["Low"] = df["Low"].fillna(df["Close"])
+    df["Volume"] = df["Volume"].fillna(0.0)
+    if getattr(df.index, "tz", None) is not None:
+        df.index = df.index.tz_localize(None)
+    return df
+
+
+def download_single(sym):
+    for attempt in range(4):
+        try:
+            frame = yf.Ticker(sym).history(period=PERIOD, interval="1d", auto_adjust=True)
+            if frame is not None and not getattr(frame, "empty", True):
+                cleaned = _clean_ohlcv(frame)
+                if cleaned is not None:
+                    return cleaned
+        except Exception as exc:
+            log.warning("Single download %s attempt %d fail: %s", sym, attempt + 1, exc)
+        time.sleep(2.0 * (attempt + 1))
+    return None
+
+
 def download_all(ysyms):
     got = {}
-    use_threads = len(ysyms) > 5
+    if len(ysyms) <= 5:
+        for s in ysyms:
+            df = download_single(s)
+            if df is not None:
+                got[s] = df
+            time.sleep(0.5)
+        return got
+
     for i in range(0, len(ysyms), BATCH_SIZE):
         chunk = ysyms[i:i + BATCH_SIZE]
         raw = None
@@ -79,7 +114,7 @@ def download_all(ysyms):
             try:
                 raw = yf.download(
                     chunk, period=PERIOD, interval="1d", group_by="ticker",
-                    auto_adjust=True, progress=False, threads=(use_threads and attempt == 0),
+                    auto_adjust=True, progress=False, threads=False,
                 )
                 if raw is not None and not getattr(raw, "empty", True):
                     break
@@ -91,13 +126,9 @@ def download_all(ysyms):
         for s in chunk:
             try:
                 frame = raw[s] if isinstance(raw.columns, pd.MultiIndex) else raw
-                df = frame[["Open", "High", "Low", "Close", "Volume"]].astype(float).dropna(subset=["Close"])
-                if len(df) >= 300:
-                    df["Open"] = df["Open"].fillna(df["Close"])
-                    df["High"] = df["High"].fillna(df["Close"])
-                    df["Low"] = df["Low"].fillna(df["Close"])
-                    df["Volume"] = df["Volume"].fillna(0.0)
-                    got[s] = df
+                cleaned = _clean_ohlcv(frame)
+                if cleaned is not None:
+                    got[s] = cleaned
             except Exception:
                 continue
         time.sleep(1.0)
@@ -361,7 +392,12 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     now = datetime.now(IST)
     try:
-        yf.set_tz_cache_location("/tmp/yf_tz_cache")
+        yf.set_tz_cache_location(tempfile.mkdtemp(prefix="yf_tz_"))
+    except Exception:
+        pass
+    log.info("NIRMAN 360 A/B Backtest v1.2 starting...")
+    try:
+        pass
     except Exception:
         pass
 
