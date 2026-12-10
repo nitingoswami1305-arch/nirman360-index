@@ -1,11 +1,12 @@
 
 #!/usr/bin/env python3
 """
-NIRMAN 360 — 5-Year Historical A/B Backtest & Block-Bootstrap Stress Test (v1.2)
-Compares side-by-side on identical 5-year NSE Nifty 500 data:
-  - v1.1 Baseline (current live rules)
-  - v1.2 Upgraded (Quant Vol-Adjusted Momentum + VCP/Candle Quality + 10d Cool-off + Regime Filter)
-
+NIRMAN 360 — 5-Year Historical Backtest + 10,000-Run Block-Bootstrap Stress Test (v1.1)
+Fixes:
+  1. Explicitly discloses all entry filters including Structure >= 7 (Breakout or Range HH+HL).
+  2. Replaces single-trade shuffle with 5-day Block-Bootstrap Monte Carlo on actual daily
+     portfolio returns (preserves multi-stock crash correlation & volatility clustering).
+  3. Honest, transparent disclosure of significant survivorship bias & missing historical P4.
 Execution: Signal at T close -> Trade at T+1 Open (zero lookahead).
 Outputs: reports/backtest_report.md , data/backtest_trades.csv
 """
@@ -40,12 +41,6 @@ MIN_STAGE1_SCORE = 60
 MIN_STRUCT_PTS = 7          # Breakout (10) or Range HH+HL (7)
 MONTE_CARLO_RUNS = 10_000
 BLOCK_SIZE_DAYS = 5         # 5-session blocks preserve crash correlation
-
-# v1.2 Upgrade parameters
-MAX_EXT_SMA20_PCT = 10.0    # Skip over-extended entries (>10% above SMA20)
-MIN_CLOSE_POS = 0.60        # Candle must close in top 40% of day's range
-MAX_ATR_RATIO = 1.15        # VCP tightness: ATR14 / ATR50 <= 1.15
-COOLOFF_SESSIONS = 10       # Trading sessions to wait after stop-out before re-entering same stock
 
 RS_BENCH = "^CRSLDX"
 CRASH_INDEX = "^NSEI"
@@ -141,7 +136,6 @@ def precompute_signals(df, bench_close):
     prev_c = c.shift(1)
     tr = pd.concat([(h - l), (h - prev_c).abs(), (l - prev_c).abs()], axis=1).max(axis=1)
     atr = tr.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
-    atr50 = tr.ewm(alpha=1 / 50, adjust=False, min_periods=50).mean()
     atr_pct = atr / c * 100.0
     p5a = np.where(atr_pct <= 2.5, 6, np.where(atr_pct <= 4.0, 4, 1))
     falls = (c.pct_change() <= -0.05).rolling(10).sum()
@@ -149,179 +143,12 @@ def precompute_signals(df, bench_close):
     p5 = p5a + p5b
 
     stage1 = p1 + p2 + p3 + p5
-    eligible_v1 = (
-        (c > s200)
-        & (t_cr >= MIN_TURNOVER_CR)
-        & (stage1 >= MIN_STAGE1_SCORE)
-        & (struct_pts >= MIN_STRUCT_PTS)
-    )
-
-    # --- v1.2 Quant + VCP + Chart Quality Upgrades ---
-    # 1. Volatility-Adjusted Momentum (NSE Momentum style, skipping last 21 trading days)
-    log_ret = np.log(c / c.shift(1))
-    ann_vol = (log_ret.rolling(252).std() * math.sqrt(252)).replace(0, np.nan)
-    ret_6m_skip1m = c.shift(21) / c.shift(147) - 1.0
-    ret_12m_skip1m = c.shift(21) / c.shift(252) - 1.0
-    vol_adj_mom = (0.5 * ret_6m_skip1m + 0.5 * ret_12m_skip1m) / ann_vol
-
-    # 2. No Over-extension above SMA20
-    ext_sma20_pct = (c / s20 - 1.0) * 100.0
-    not_extended = ext_sma20_pct <= MAX_EXT_SMA20_PCT
-
-    # 3. Strong Candle Close (close in top 40% of day's range)
-    bar_rng = (h - l)
-    close_pos = np.where(bar_rng > 0, (c - l) / bar_rng, 0.5)
-    strong_close = close_pos >= MIN_CLOSE_POS
-
-    # 4. VCP Tightness (short-term ATR not wildly expanding vs 50d ATR) + Stage-2 alignment
-    atr_ratio = atr / atr50.replace(0, np.nan)
-    vcp_tight = (atr_ratio <= MAX_ATR_RATIO) & (s50 > s200)
-
-    eligible_v2 = eligible_v1 & not_extended & strong_close & vcp_tight
+    eligible = (c > s200) & (t_cr >= MIN_TURNOVER_CR) & (stage1 >= MIN_STAGE1_SCORE) & (struct_pts >= MIN_STRUCT_PTS)
 
     return pd.DataFrame({
-        "Open": o,
-        "Close": c,
-        "ATR14": atr,
-        "RS63": rs63,
-        "VolAdjMom": vol_adj_mom.fillna(-999.0),
-        "Stage1": stage1,
-        "Eligible_v1": eligible_v1,
-        "Eligible_v2": eligible_v2,
+        "Open": o, "Close": c, "ATR14": atr, "RS63": rs63,
+        "Stage1": stage1, "Eligible": eligible,
     }, index=df.index)
-
-
-def run_simulation(signals, all_dates, crash_series, mode="v1"):
-    """
-    Runs zero-lookahead T-close signal -> T+1 open execution backtest.
-    mode='v1': Baseline v1.1 rules
-    mode='v2': Upgraded v1.2 rules (VolAdjMom ranking + VCP/Candle + 10d cool-off + Nifty500>SMA200 regime)
-    """
-    cash = START_CAPITAL
-    positions = {}
-    pending_buys = []
-    pending_sells = set()
-    cooloff_until = {}  # sym -> earliest bar index allowed for re-entry
-    trades = []
-    equity_curve = []
-
-    elig_col = "Eligible_v2" if mode == "v2" else "Eligible_v1"
-
-    for i, dt in enumerate(all_dates):
-        # 1. Execute pending sells at T+1 Open
-        for sym in list(pending_sells):
-            if sym in positions and sym in signals and dt in signals[sym].index:
-                px = float(signals[sym].loc[dt, "Open"]) * (1.0 - COST_PER_SIDE)
-                pos = positions.pop(sym)
-                cash += pos["qty"] * px
-                ret_pct = (px / pos["entry_px"] - 1.0) * 100.0
-                trades.append({
-                    "Symbol": sym, "EntryDate": str(pos["entry_dt"].date()),
-                    "ExitDate": str(dt.date()), "EntryPx": round(pos["entry_px"], 2),
-                    "ExitPx": round(px, 2), "Qty": pos["qty"],
-                    "Return_pct": round(ret_pct, 2),
-                    "PnL_INR": round((px - pos["entry_px"]) * pos["qty"], 2),
-                    "HoldDays": (dt - pos["entry_dt"]).days,
-                })
-                if mode == "v2":
-                    cooloff_until[sym] = i + COOLOFF_SESSIONS
-                pending_sells.discard(sym)
-
-        # 2. Execute pending buys at T+1 Open
-        cur_eq = cash + sum(
-            pos["qty"] * float(signals[s].loc[dt, "Open"])
-            for s, pos in positions.items() if dt in signals[s].index
-        )
-        for sym in pending_buys:
-            if len(positions) >= MAX_POSITIONS:
-                break
-            if sym in positions or sym not in signals or dt not in signals[sym].index:
-                continue
-            row = signals[sym].loc[dt]
-            px = float(row["Open"]) * (1.0 + COST_PER_SIDE)
-            atr = float(row["ATR14"])
-            if math.isnan(px) or math.isnan(atr) or px <= 0 or atr <= 0:
-                continue
-            stop = px - 2.0 * atr
-            risk_ps = 2.0 * atr
-            qty_risk = int((cur_eq * RISK_PCT) // risk_ps)
-            qty_cap = int((cur_eq * MAX_STOCK_PCT) // px)
-            qty_cash = int(cash // px)
-            qty = min(qty_risk, qty_cap, qty_cash)
-            if qty > 0:
-                cash -= qty * px
-                positions[sym] = {
-                    "qty": qty, "entry_px": px, "entry_dt": dt,
-                    "high_close": px, "stop": stop,
-                }
-        pending_buys = []
-
-        # 3. EOD mark-to-market & trailing stop check
-        eod_eq = cash
-        for sym, pos in positions.items():
-            if dt in signals[sym].index:
-                c_px = float(signals[sym].loc[dt, "Close"])
-                atr = float(signals[sym].loc[dt, "ATR14"])
-                eod_eq += pos["qty"] * c_px
-                if c_px > pos["high_close"]:
-                    pos["high_close"] = c_px
-                if not math.isnan(atr) and atr > 0:
-                    new_stop = pos["high_close"] - 2.0 * atr
-                    if new_stop > pos["stop"]:
-                        pos["stop"] = new_stop
-                if c_px < pos["stop"]:
-                    pending_sells.add(sym)
-            else:
-                eod_eq += pos["qty"] * pos["high_close"]
-
-        equity_curve.append((dt, eod_eq))
-
-        # 4. Generate next-session buy signals at EOD
-        is_blocked = bool(crash_series.get(dt, False))
-        open_slots = MAX_POSITIONS - (len(positions) - len(pending_sells))
-        if not is_blocked and open_slots > 0 and i < len(all_dates) - 1:
-            cands = []
-            for sym, sdf in signals.items():
-                if sym in positions or dt not in sdf.index:
-                    continue
-                if mode == "v2" and i < cooloff_until.get(sym, -1):
-                    continue
-                r = sdf.loc[dt]
-                if bool(r[elig_col]):
-                    if mode == "v2":
-                        cands.append((float(r["VolAdjMom"]), float(r["Stage1"]), sym))
-                    else:
-                        cands.append((float(r["Stage1"]), float(r["RS63"]), sym))
-            cands.sort(key=lambda x: (-x[0], -x[1], x[2]))
-            pending_buys = [x[2] for x in cands[:open_slots]]
-
-    eq_s = pd.Series({d: v for d, v in equity_curve})
-    years = max((eq_s.index[-1] - eq_s.index[0]).days / 365.25, 0.5)
-    cagr = ((eq_s.iloc[-1] / START_CAPITAL) ** (1.0 / years) - 1.0) * 100.0
-    tot_ret = (eq_s.iloc[-1] / START_CAPITAL - 1.0) * 100.0
-    dd_s = (eq_s / eq_s.cummax() - 1.0) * 100.0
-    max_dd = float(dd_s.min())
-    calmar = cagr / abs(max_dd) if max_dd < 0 else 0.0
-    daily_r = eq_s.pct_change().dropna()
-    sharpe = float(daily_r.mean() / daily_r.std() * math.sqrt(252)) if daily_r.std() > 0 else 0.0
-
-    tdf = pd.DataFrame(trades)
-    n_trades = len(tdf)
-    win_rate = float((tdf["Return_pct"] > 0).mean() * 100.0) if n_trades else 0.0
-    avg_win = float(tdf[tdf["Return_pct"] > 0]["Return_pct"].mean()) if (n_trades and (tdf["Return_pct"] > 0).any()) else 0.0
-    avg_loss = float(tdf[tdf["Return_pct"] <= 0]["Return_pct"].mean()) if (n_trades and (tdf["Return_pct"] <= 0).any()) else 0.0
-    gross_win = float(tdf[tdf["PnL_INR"] > 0]["PnL_INR"].sum()) if n_trades else 0.0
-    gross_loss = abs(float(tdf[tdf["PnL_INR"] <= 0]["PnL_INR"].sum())) if n_trades else 1.0
-    pf = gross_win / gross_loss if gross_loss > 0 else 0.0
-    avg_hold = float(tdf["HoldDays"].mean()) if n_trades else 0.0
-
-    return {
-        "eq_s": eq_s, "daily_r": daily_r, "tdf": tdf, "years": years,
-        "end_val": float(eq_s.iloc[-1]), "tot_ret": tot_ret, "cagr": cagr,
-        "max_dd": max_dd, "calmar": calmar, "sharpe": sharpe,
-        "n_trades": n_trades, "win_rate": win_rate, "avg_win": avg_win,
-        "avg_loss": avg_loss, "pf": pf, "avg_hold": avg_hold,
-    }
 
 
 def run_block_bootstrap_mc(daily_returns: np.ndarray, runs: int = MONTE_CARLO_RUNS, block: int = BLOCK_SIZE_DAYS):
@@ -334,6 +161,7 @@ def run_block_bootstrap_mc(daily_returns: np.ndarray, runs: int = MONTE_CARLO_RU
     max_start = n - block
     starts = rng.integers(0, max_start + 1, size=(runs, n_blocks))
     offsets = np.arange(block)
+    # Build (runs, n_blocks * block) index matrix and slice to exact length n
     idx = (starts[:, :, None] + offsets[None, None, :]).reshape(runs, -1)[:, :n]
     sampled = daily_returns[idx]
     curves = START_CAPITAL * np.cumprod(1.0 + sampled, axis=1)
@@ -364,16 +192,10 @@ def main():
     rs_df = bench_data[RS_BENCH]
     idx_df = bench_data[CRASH_INDEX]
 
-    # v1.1 Crash Cap: Nifty 50 < SMA200 & DD <= -10%
     n50_c = idx_df["Close"]
     n50_s200 = n50_c.rolling(200).mean()
     n50_dd = n50_c / n50_c.rolling(252).max() - 1.0
-    crash_v1 = (n50_c < n50_s200) & (n50_dd <= -0.10)
-
-    # v1.2 Regime Filter: Pause new entries whenever Nifty 500 < SMA200 OR v1.1 Crash Cap
-    n500_c = rs_df["Close"]
-    n500_s200 = n500_c.rolling(200).mean()
-    crash_v2 = crash_v1.reindex(n500_c.index).fillna(False) | (n500_c < n500_s200)
+    crash_series = (n50_c < n50_s200) & (n50_dd <= -0.10)
 
     ysyms = [s + ".NS" for s in universe]
     raw_stocks = download_all(ysyms)
@@ -383,73 +205,50 @@ def main():
     for sym in universe:
         df = raw_stocks.get(sym + ".NS")
         if df is not None:
-            signals[sym] = precompute_signals(df, n500_c)
+            signals[sym] = precompute_signals(df, rs_df["Close"])
 
     all_dates = rs_df.index[260:]
     if len(all_dates) < 200:
         raise SystemExit("Insufficient benchmark history for 5-year backtest.")
 
-    res_v1 = run_simulation(signals, all_dates, crash_v1, mode="v1")
-    res_v2 = run_simulation(signals, all_dates, crash_v2, mode="v2")
+    cash = START_CAPITAL
+    positions = {}
+    pending_buys = []
+    pending_sells = set()
+    trades = []
+    equity_curve = []
 
-    eq_s = res_v2["eq_s"]
-    years = res_v2["years"]
-    b_s = n500_c.reindex(eq_s.index).ffill()
-    b_tot = (b_s.iloc[-1] / b_s.iloc[0] - 1.0) * 100.0
-    b_cagr = ((b_s.iloc[-1] / b_s.iloc[0]) ** (1.0 / years) - 1.0) * 100.0
-    b_dd = float(((b_s / b_s.cummax() - 1.0) * 100.0).min())
-    b_calmar = b_cagr / abs(b_dd) if b_dd < 0 else 0.0
+    for i, dt in enumerate(all_dates):
+        for sym in list(pending_sells):
+            if sym in positions and sym in signals and dt in signals[sym].index:
+                px = float(signals[sym].loc[dt, "Open"]) * (1.0 - COST_PER_SIDE)
+                pos = positions.pop(sym)
+                cash += pos["qty"] * px
+                ret_pct = (px / pos["entry_px"] - 1.0) * 100.0
+                trades.append({
+                    "Symbol": sym, "EntryDate": str(pos["entry_dt"].date()),
+                    "ExitDate": str(dt.date()), "EntryPx": round(pos["entry_px"], 2),
+                    "ExitPx": round(px, 2), "Qty": pos["qty"],
+                    "Return_pct": round(ret_pct, 2),
+                    "PnL_INR": round((px - pos["entry_px"]) * pos["qty"], 2),
+                    "HoldDays": (dt - pos["entry_dt"]).days,
+                })
+                pending_sells.discard(sym)
 
-    os.makedirs(os.path.dirname(TRADES_CSV), exist_ok=True)
-    os.makedirs(os.path.dirname(REPORT_FILE), exist_ok=True)
-    res_v2["tdf"].to_csv(TRADES_CSV, index=False)
-
-    mc_v2 = run_block_bootstrap_mc(res_v2["daily_r"].values)
-
-    better_calmar = res_v2["calmar"] > res_v1["calmar"]
-    better_dd = res_v2["max_dd"] > res_v1["max_dd"]  # less negative = better
-    better_pf = res_v2["pf"] > res_v1["pf"]
-    verdict = (
-        "**v1.2 UPGRADE WINS** — Risk-adjusted return (Calmar/Sharpe) aur/ya Drawdown behtar hua. "
-        "Isko `scanner.py` aur `paper_trader.py` mein lagana worth hai."
-        if (better_calmar or (better_dd and better_pf))
-        else "**v1.1 BASELINE STRONGER** — Naye filters zyada strict ho gaye. Purane v1.1 rules par hi tike raho."
-    )
-
-    lines = [
-        "# NIRMAN 360 — 5-Year A/B Backtest Report (v1.1 vs v1.2 Upgraded)",
-        f"**Run:** {now:%d %b %Y, %H:%M IST} · **Test Period:** {eq_s.index[0].date()} to {eq_s.index[-1].date()} ({years:.1f} years)  ",
-        f"**v1.2 Upgrades Tested:** Vol-Adjusted Momentum Rank (Skip-1M) · No >{MAX_EXT_SMA20_PCT:.0f}% Extension above SMA20 · "
-        f"Candle Close ≥ {MIN_CLOSE_POS:.2f} · VCP Tightness (ATR14/ATR50 ≤ {MAX_ATR_RATIO:.2f} & SMA50 > SMA200) · "
-        f"{COOLOFF_SESSIONS}-Day Stop Cool-off · Nifty 500 > SMA200 Regime Filter",
-        "",
-        "## 1. Side-by-Side Comparison (₹1,00,000 Start)",
-        "| Metric | v1.1 Baseline | v1.2 Upgraded (Quant+VCP) | Nifty 500 Buy & Hold |",
-        "|---|---|---|---|",
-        f"| Ending Value | ₹{res_v1['end_val']:,.0f} | **₹{res_v2['end_val']:,.0f}** | ₹{START_CAPITAL * (1 + b_tot/100):,.0f} |",
-        f"| Total Return | {res_v1['tot_ret']:+.1f}% | **{res_v2['tot_ret']:+.1f}%** | {b_tot:+.1f}% |",
-        f"| CAGR (Yearly) | {res_v1['cagr']:+.2f}% | **{res_v2['cagr']:+.2f}%** | {b_cagr:+.2f}% |",
-        f"| Max Drawdown | {res_v1['max_dd']:.2f}% | **{res_v2['max_dd']:.2f}%** | {b_dd:.2f}% |",
-        f"| Calmar Ratio | {res_v1['calmar']:.2f} | **{res_v2['calmar']:.2f}** | {b_calmar:.2f} |",
-        f"| Sharpe Ratio | {res_v1['sharpe']:.2f} | **{res_v2['sharpe']:.2f}** | — |",
-        f"| Closed Trades | {res_v1['n_trades']} | **{res_v2['n_trades']}** | — |",
-        f"| Win Rate | {res_v1['win_rate']:.1f}% | **{res_v2['win_rate']:.1f}%** | — |",
-        f"| Avg Win / Avg Loss | {res_v1['avg_win']:+.2f}% / {res_v1['avg_loss']:+.2f}% | **{res_v2['avg_win']:+.2f}% / {res_v2['avg_loss']:+.2f}%** | — |",
-        f"| Profit Factor | {res_v1['pf']:.2f} | **{res_v2['pf']:.2f}** | — |",
-        f"| Avg Hold Days | {res_v1['avg_hold']:.1f} | **{res_v2['avg_hold']:.1f}** | — |",
-        "",
-        f"### A/B Verdict",
-        verdict,
-        "",
-        f"## 2. v1.2 Block-Bootstrap Stress Test ({MONTE_CARLO_RUNS:,} Runs, {BLOCK_SIZE_DAYS}-Day Blocks)",
-        "_Note: Resamples observed historical 5-day portfolio return blocks (preserves crash correlation). Historical stress range only, NOT a future profit guarantee._",
-    ]
-    if mc_v2:
-        lines += [
-            f"- **Resampled Paths Above Start:** {mc_v2['pct_above_start']:.1f}%",
-            f"- **Median Ending Value:** ₹{mc_v2['median_end']:,.0f}",
-            f"- **Worst-Case (5th Percentile) Ending Value:** ₹{mc_v2['p05_end']:,.0f}",
-            f"- **Median Max Drawdown:** {mc_v2['m               continue
+        cur_eq = cash + sum(
+            pos["qty"] * float(signals[s].loc[dt, "Open"])
+            for s, pos in positions.items() if dt in signals[s].index
+        )
+        for sym in pending_buys:
+            if len(positions) >= MAX_POSITIONS:
+                break
+            if sym in positions or sym not in signals or dt not in signals[sym].index:
+                continue
+            row = signals[sym].loc[dt]
+            px = float(row["Open"]) * (1.0 + COST_PER_SIDE)
+            atr = float(row["ATR14"])
+            if math.isnan(px) or math.isnan(atr) or px <= 0 or atr <= 0:
+                continue
             stop = px - 2.0 * atr
             risk_ps = 2.0 * atr
             qty_risk = int((cur_eq * RISK_PCT) // risk_ps)
