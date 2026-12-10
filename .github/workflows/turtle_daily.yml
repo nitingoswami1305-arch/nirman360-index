@@ -1,0 +1,54 @@
+name: NIRMAN 360 Turtle v2 Scanner & Paper Trade
+
+on:
+  schedule:
+    # 19:55 IST = 14:25 UTC (Monday to Friday, 10 min after existing scanner)
+    - cron: "25 14 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Shared concurrency group so workflows never collide on git push
+concurrency:
+  group: nirman360-repo-write
+  cancel-in-progress: false
+
+jobs:
+  turtle_scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Turtle v2 scanner (S14)
+        run: python turtle_scanner.py
+
+      - name: Turtle paper trader self-test (no network)
+        run: python turtle_paper_trader.py --selftest
+
+      - name: Turtle paper trader update
+        run: python turtle_paper_trader.py
+
+      - name: Commit and push Turtle results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/turtle_top_stocks.md reports/turtle_paper_trading.md data/turtle_trade_plan.csv data/turtle_trade_plan_meta.json data/turtle_paper_state.json data/turtle_paper_trades.csv data/turtle_paper_equity.csv
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Turtle v2 scanner + paper trade $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
