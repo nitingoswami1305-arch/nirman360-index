@@ -1,64 +1,126 @@
 {
   "start_date": "2026-12-10",
-  "last_bar": "2026-12-10",
-  "cash": 100000.0,
-  "positions": {},
+  "last_bar": "2026-12-11",
+  "cash": 10837.850940551769,
+  "positions": {
+    "CUPID": {
+      "entry_date": "2026-12-11",
+      "entry_px": 469.0,
+      "entry_cost": 19747.245,
+      "qty": 42,
+      "stop": 351.85,
+      "last_close": 465.20001220703125
+    },
+    "SAILIFE": {
+      "entry_date": "2026-12-11",
+      "entry_px": 2020.0,
+      "entry_cost": 18225.45,
+      "qty": 9,
+      "stop": 1738.0,
+      "last_close": 2014.199951171875
+    },
+    "CRAFTSMAN": {
+      "entry_date": "2026-12-11",
+      "entry_px": 12602.0,
+      "entry_cost": 12633.505,
+      "qty": 1,
+      "stop": 10609.0,
+      "last_close": 13606.0
+    },
+    "ETERNAL": {
+      "entry_date": "2026-12-11",
+      "entry_px": 403.0,
+      "entry_cost": 19796.3675,
+      "qty": 49,
+      "stop": 356.5,
+      "last_close": 408.0
+    },
+    "NH": {
+      "entry_date": "2026-12-11",
+      "entry_px": 2079.199951171875,
+      "entry_cost": 18759.58155944824,
+      "qty": 9,
+      "stop": 1833.0,
+      "last_close": 2103.39990234375
+    }
+  },
   "pending_buys": [
     {
-      "Symbol": "CUPID",
-      "plan_date": "2026-12-10",
-      "SignalClose": 470.1,
-      "Low20_Stop": 351.85,
-      "Qty": 42
+      "Symbol": "MAHABANK",
+      "plan_date": "2026-12-11",
+      "SignalClose": 107.16,
+      "Low20_Stop": 90.0,
+      "Qty": 186
     },
     {
-      "Symbol": "SAILIFE",
-      "plan_date": "2026-12-10",
-      "SignalClose": 2031.9,
-      "Low20_Stop": 1738.0,
-      "Qty": 9
+      "Symbol": "MARICO",
+      "plan_date": "2026-12-11",
+      "SignalClose": 952.8,
+      "Low20_Stop": 895.25,
+      "Qty": 20
     },
     {
-      "Symbol": "CRAFTSMAN",
-      "plan_date": "2026-12-10",
-      "SignalClose": 12739.0,
-      "Low20_Stop": 10609.0,
-      "Qty": 1
+      "Symbol": "MOTILALOFS",
+      "plan_date": "2026-12-11",
+      "SignalClose": 1295.4,
+      "Low20_Stop": 1184.55,
+      "Qty": 15
     },
     {
-      "Symbol": "ETERNAL",
-      "plan_date": "2026-12-10",
-      "SignalClose": 406.65,
-      "Low20_Stop": 356.5,
-      "Qty": 49
+      "Symbol": "AXISBANK",
+      "plan_date": "2026-12-11",
+      "SignalClose": 1467.5,
+      "Low20_Stop": 1325.8,
+      "Qty": 13
     },
     {
-      "Symbol": "NH",
-      "plan_date": "2026-12-10",
-      "SignalClose": 2089.5,
-      "Low20_Stop": 1833.0,
-      "Qty": 9
+      "Symbol": "INDIGO",
+      "plan_date": "2026-12-11",
+      "SignalClose": 5820.0,
+      "Low20_Stop": 5409.0,
+      "Qty": 3
     },
     {
-      "Symbol": "TRIDENT",
-      "plan_date": "2026-12-10",
-      "SignalClose": 27.9,
-      "Low20_Stop": 22.63,
-      "Qty": 716
+      "Symbol": "PIDILITIND",
+      "plan_date": "2026-12-11",
+      "SignalClose": 1638.0,
+      "Low20_Stop": 1516.0,
+      "Qty": 12
     },
     {
-      "Symbol": "CENTRALBK",
-      "plan_date": "2026-12-10",
-      "SignalClose": 35.89,
-      "Low20_Stop": 31.92,
-      "Qty": 557
+      "Symbol": "BANKBARODA",
+      "plan_date": "2026-12-11",
+      "SignalClose": 300.75,
+      "Low20_Stop": 269.12,
+      "Qty": 66
     },
     {
-      "Symbol": "BIOCON",
-      "plan_date": "2026-12-10",
-      "SignalClose": 401.3,
-      "Low20_Stop": 355.5,
-      "Qty": 49
+      "Symbol": "ENDURANCE",
+      "plan_date": "2026-12-11",
+      "SignalClose": 2757.8,
+      "Low20_Stop": 2453.0,
+      "Qty": 7
+    },
+    {
+      "Symbol": "CEATLTD",
+      "plan_date": "2026-12-11",
+      "SignalClose": 3715.5,
+      "Low20_Stop": 3445.0,
+      "Qty": 5
+    },
+    {
+      "Symbol": "APOLLOTYRE",
+      "plan_date": "2026-12-11",
+      "SignalClose": 456.8,
+      "Low20_Stop": 408.15,
+      "Qty": 43
+    },
+    {
+      "Symbol": "JKTYRE",
+      "plan_date": "2026-12-11",
+      "SignalClose": 386.55,
+      "Low20_Stop": 352.2,
+      "Qty": 51
     }
   ],
   "pending_sells": [],
@@ -70,6 +132,13 @@
       "open_value": 0.0,
       "equity": 100000.0,
       "bench_close": 24111.9
+    },
+    {
+      "date": "2026-12-11",
+      "cash": 10837.85,
+      "open_value": 90194.8,
+      "equity": 101032.65,
+      "bench_close": 24227.25
     }
   ]
 }
