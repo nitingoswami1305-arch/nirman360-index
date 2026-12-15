@@ -1,8 +1,8 @@
 {
-  "plan_date": "2026-12-14",
-  "run_ist": "2026-12-14 21:37 IST",
+  "plan_date": "2026-12-15",
+  "run_ist": "2026-12-15 21:26 IST",
   "crash_cap_on": false,
-  "nifty50_close": 25931.5,
-  "nifty50_sma200": 24008.71,
-  "breakout_count": 22
+  "nifty50_close": 25900.6,
+  "nifty50_sma200": 24010.95,
+  "breakout_count": 15
 }
