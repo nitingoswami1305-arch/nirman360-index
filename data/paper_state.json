@@ -1,7 +1,7 @@
 {
  "start_date": "2026-12-04",
- "last_bar": "2026-12-14",
- "cash": 22070.348567404493,
+ "last_bar": "2026-12-15",
+ "cash": 10195.412408448212,
  "positions": {
   "ACUTAAS": {
    "qty": 2,
@@ -10,7 +10,7 @@
    "entry_cost": 8552.126804199219,
    "stop": 4085.9960312941193,
    "high_close": 4350.0,
-   "last_close": 4282.0
+   "last_close": 4189.7001953125
   },
   "BANKINDIA": {
    "qty": 56,
@@ -19,7 +19,7 @@
    "entry_cost": 9988.428799999998,
    "stop": 170.2259648469623,
    "high_close": 181.57000732421875,
-   "last_close": 173.11000061035156
+   "last_close": 174.38999938964844
   },
   "MAHABANK": {
    "qty": 98,
@@ -28,143 +28,152 @@
    "entry_cost": 9964.007899999999,
    "stop": 100.10780930070044,
    "high_close": 107.16000366210938,
-   "last_close": 103.9800033569336
+   "last_close": 104.26000213623047
   },
   "SAILIFE": {
    "qty": 4,
    "entry_date": "2026-12-08",
    "entry_px": 2012.03,
    "entry_cost": 8068.2402999999995,
-   "stop": 1904.833271407332,
-   "high_close": 2031.9000244140625,
-   "last_close": 2029.5
-  },
-  "GAIL": {
-   "qty": 50,
-   "entry_date": "2026-12-08",
-   "entry_px": 199.36,
-   "entry_cost": 9992.92,
-   "stop": 192.9599898926932,
-   "high_close": 201.72000122070312,
-   "last_close": 200.8800048828125
+   "stop": 1947.4523496075894,
+   "high_close": 2076.300048828125,
+   "last_close": 2076.300048828125
   },
   "BANKBARODA": {
    "qty": 33,
    "entry_date": "2026-12-09",
    "entry_px": 296.84,
    "entry_cost": 9820.209299999999,
-   "stop": 285.77908466831997,
+   "stop": 285.8995680428101,
    "high_close": 300.75,
-   "last_close": 294.5
+   "last_close": 296.45001220703125
   },
   "SANSERA": {
    "qty": 1,
    "entry_date": "2026-12-09",
    "entry_px": 5265.62,
    "entry_cost": 5278.784049999999,
-   "stop": 5032.702143371784,
-   "high_close": 5404.10009765625,
-   "last_close": 5332.2001953125
-  },
-  "ZENTEC": {
-   "qty": 4,
-   "entry_date": "2026-12-10",
-   "entry_px": 2046.85,
-   "entry_cost": 8207.868499999999,
-   "stop": 1897.1916403873795,
-   "high_close": 2046.85,
-   "last_close": 1914.5999755859375
+   "stop": 5040.187739436745,
+   "high_close": 5413.10009765625,
+   "last_close": 5413.10009765625
   },
   "FLUOROCHEM": {
    "qty": 1,
    "entry_date": "2026-12-11",
    "entry_px": 5679.0,
    "entry_cost": 5693.197499999999,
-   "stop": 5303.84,
+   "stop": 5304.823859099458,
    "high_close": 5679.0,
-   "last_close": 5586.89990234375
+   "last_close": 5565.2001953125
+  },
+  "EIHOTEL": {
+   "qty": 26,
+   "entry_date": "2026-12-15",
+   "entry_px": 375.4,
+   "entry_cost": 9784.801,
+   "stop": 348.28,
+   "high_close": 375.4,
+   "last_close": 369.95001220703125
+  },
+  "MINDACORP": {
+   "qty": 12,
+   "entry_date": "2026-12-15",
+   "entry_px": 792.31,
+   "entry_cost": 9531.4893,
+   "stop": 741.1234531694014,
+   "high_close": 797.5499877929688,
+   "last_close": 797.5499877929688
+  },
+  "TECHM": {
+   "qty": 10,
+   "entry_date": "2026-12-15",
+   "entry_px": 972.8,
+   "entry_cost": 9752.319999999998,
+   "stop": 918.4,
+   "high_close": 972.8,
+   "last_close": 958.3499755859375
   }
  },
  "pending": [
   {
+   "Symbol": "SAILIFE",
+   "plan_date": "2026-12-15",
+   "Buy_at": 2107.44,
+   "Stop": 1978.6,
+   "ATR14": 64.42,
+   "Qty": 4
+  },
+  {
    "Symbol": "MAHABANK",
-   "plan_date": "2026-12-14",
-   "Buy_at": 107.16,
-   "Stop": 99.86,
-   "ATR14": 3.65,
-   "Qty": 93
+   "plan_date": "2026-12-15",
+   "Buy_at": 107.56,
+   "Stop": 100.42,
+   "ATR14": 3.57,
+   "Qty": 92
   },
   {
    "Symbol": "EIHOTEL",
-   "plan_date": "2026-12-14",
-   "Buy_at": 375.4,
-   "Stop": 348.28,
-   "ATR14": 13.56,
-   "Qty": 26
+   "plan_date": "2026-12-15",
+   "Buy_at": 393.3,
+   "Stop": 365.72,
+   "ATR14": 13.79,
+   "Qty": 25
   },
   {
-   "Symbol": "MINDACORP",
-   "plan_date": "2026-12-14",
-   "Buy_at": 792.31,
-   "Stop": 736.69,
-   "ATR14": 27.81,
-   "Qty": 12
+   "Symbol": "SANSERA",
+   "plan_date": "2026-12-15",
+   "Buy_at": 5490.0,
+   "Stop": 5117.08,
+   "ATR14": 186.46,
+   "Qty": 1
+  },
+  {
+   "Symbol": "LAURUSLABS",
+   "plan_date": "2026-12-15",
+   "Buy_at": 2868.9,
+   "Stop": 2713.56,
+   "ATR14": 77.67,
+   "Qty": 3
   },
   {
    "Symbol": "ANGELONE",
-   "plan_date": "2026-12-14",
-   "Buy_at": 412.09,
-   "Stop": 381.83,
-   "ATR14": 15.13,
+   "plan_date": "2026-12-15",
+   "Buy_at": 410.85,
+   "Stop": 380.79,
+   "ATR14": 15.03,
    "Qty": 24
   },
   {
-   "Symbol": "SAILIFE",
-   "plan_date": "2026-12-14",
-   "Buy_at": 2050.0,
-   "Stop": 1922.94,
-   "ATR14": 63.53,
-   "Qty": 4
-  },
-  {
-   "Symbol": "GAIL",
-   "plan_date": "2026-12-14",
-   "Buy_at": 203.0,
-   "Stop": 194.08,
-   "ATR14": 4.46,
-   "Qty": 49
-  },
-  {
-   "Symbol": "ACUTAAS",
-   "plan_date": "2026-12-14",
-   "Buy_at": 4382.3,
-   "Stop": 4118.3,
-   "ATR14": 132.0,
-   "Qty": 2
-  },
-  {
    "Symbol": "TECHM",
-   "plan_date": "2026-12-14",
+   "plan_date": "2026-12-15",
    "Buy_at": 972.8,
-   "Stop": 918.4,
-   "ATR14": 27.2,
+   "Stop": 918.02,
+   "ATR14": 27.39,
    "Qty": 10
   },
   {
-   "Symbol": "COFORGE",
-   "plan_date": "2026-12-14",
-   "Buy_at": 2320.8,
-   "Stop": 2174.2,
-   "ATR14": 73.3,
-   "Qty": 4
+   "Symbol": "HCLTECH",
+   "plan_date": "2026-12-15",
+   "Buy_at": 1604.8,
+   "Stop": 1510.98,
+   "ATR14": 46.91,
+   "Qty": 6
   },
   {
-   "Symbol": "MANKIND",
-   "plan_date": "2026-12-14",
-   "Buy_at": 2847.07,
-   "Stop": 2733.67,
-   "ATR14": 56.7,
-   "Qty": 3
+   "Symbol": "PRIVISCL",
+   "plan_date": "2026-12-15",
+   "Buy_at": 4016.35,
+   "Stop": 3819.07,
+   "ATR14": 98.64,
+   "Qty": 2
+  },
+  {
+   "Symbol": "CUPID",
+   "plan_date": "2026-12-15",
+   "Buy_at": 475.0,
+   "Stop": 434.94,
+   "ATR14": 20.03,
+   "Qty": 21
   }
  ],
  "closed": [
@@ -214,6 +223,30 @@
    "PnL_INR": -302.61,
    "Return_pct": -3.07,
    "HoldDays": 7,
+   "ExitReason": "STOP"
+  },
+  {
+   "Symbol": "GAIL",
+   "EntryDate": "2026-12-08",
+   "EntryPx": 199.36,
+   "ExitDate": "2026-12-15",
+   "ExitPx": 192.96,
+   "Qty": 50,
+   "PnL_INR": -369.04,
+   "Return_pct": -3.69,
+   "HoldDays": 7,
+   "ExitReason": "STOP"
+  },
+  {
+   "Symbol": "ZENTEC",
+   "EntryDate": "2026-12-10",
+   "EntryPx": 2046.85,
+   "ExitDate": "2026-12-15",
+   "ExitPx": 1897.19,
+   "Qty": 4,
+   "PnL_INR": -638.07,
+   "Return_pct": -7.77,
+   "HoldDays": 5,
    "ExitReason": "STOP"
   }
  ],
@@ -266,6 +299,13 @@
    "open_value": 74906.2,
    "equity": 96976.55,
    "bench_close": 24223.1
+  },
+  {
+   "date": "2026-12-15",
+   "cash": 10195.41,
+   "open_value": 86201.87,
+   "equity": 96397.28,
+   "bench_close": 24200.5
   }
  ]
 }
