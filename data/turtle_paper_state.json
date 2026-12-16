@@ -1,6 +1,6 @@
 {
   "start_date": "2026-12-10",
-  "last_bar": "2026-12-15",
+  "last_bar": "2026-12-16",
   "cash": 10837.850940551769,
   "positions": {
     "CUPID": {
@@ -9,7 +9,7 @@
       "entry_cost": 19747.245,
       "qty": 42,
       "stop": 351.85,
-      "last_close": 442.25
+      "last_close": 445.8999938964844
     },
     "SAILIFE": {
       "entry_date": "2026-12-11",
@@ -17,7 +17,7 @@
       "entry_cost": 18225.45,
       "qty": 9,
       "stop": 1738.0,
-      "last_close": 2076.300048828125
+      "last_close": 2068.800048828125
     },
     "CRAFTSMAN": {
       "entry_date": "2026-12-11",
@@ -25,7 +25,7 @@
       "entry_cost": 12633.505,
       "qty": 1,
       "stop": 10991.0,
-      "last_close": 12957.0
+      "last_close": 13296.0
     },
     "ETERNAL": {
       "entry_date": "2026-12-11",
@@ -33,7 +33,7 @@
       "entry_cost": 19796.3675,
       "qty": 49,
       "stop": 356.5,
-      "last_close": 408.6000061035156
+      "last_close": 406.95001220703125
     },
     "NH": {
       "entry_date": "2026-12-11",
@@ -41,107 +41,72 @@
       "entry_cost": 18759.58155944824,
       "qty": 9,
       "stop": 1848.5,
-      "last_close": 2066.800048828125
+      "last_close": 2056.699951171875
     }
   },
   "pending_buys": [
     {
-      "Symbol": "LAURUSLABS",
-      "plan_date": "2026-12-15",
-      "SignalClose": 2826.5,
-      "Low20_Stop": 2214.8,
-      "Qty": 7
-    },
-    {
       "Symbol": "RUBICON",
-      "plan_date": "2026-12-15",
-      "SignalClose": 2051.2,
+      "plan_date": "2026-12-16",
+      "SignalClose": 2130.8,
       "Low20_Stop": 1640.0,
       "Qty": 9
     },
     {
       "Symbol": "GLENMARK",
-      "plan_date": "2026-12-15",
-      "SignalClose": 3083.1,
-      "Low20_Stop": 2600.2,
+      "plan_date": "2026-12-16",
+      "SignalClose": 3125.2,
+      "Low20_Stop": 2601.9,
       "Qty": 6
     },
     {
-      "Symbol": "RKFORGE",
-      "plan_date": "2026-12-15",
-      "SignalClose": 913.7,
-      "Low20_Stop": 735.05,
-      "Qty": 21
+      "Symbol": "TORNTPHARM",
+      "plan_date": "2026-12-16",
+      "SignalClose": 5184.5,
+      "Low20_Stop": 4592.6,
+      "Qty": 3
     },
     {
-      "Symbol": "PPLPHARMA",
-      "plan_date": "2026-12-15",
-      "SignalClose": 272.76,
-      "Low20_Stop": 220.47,
-      "Qty": 73
-    },
-    {
-      "Symbol": "APOLLOHOSP",
-      "plan_date": "2026-12-15",
-      "SignalClose": 9576.5,
-      "Low20_Stop": 8675.0,
-      "Qty": 2
-    },
-    {
-      "Symbol": "MANKIND",
-      "plan_date": "2026-12-15",
-      "SignalClose": 2822.1,
-      "Low20_Stop": 2584.0,
-      "Qty": 7
+      "Symbol": "DATAPATTNS",
+      "plan_date": "2026-12-16",
+      "SignalClose": 5049.0,
+      "Low20_Stop": 4040.0,
+      "Qty": 3
     },
     {
       "Symbol": "ASTERDM",
-      "plan_date": "2026-12-15",
-      "SignalClose": 856.1,
+      "plan_date": "2026-12-16",
+      "SignalClose": 872.85,
       "Low20_Stop": 725.1,
-      "Qty": 23
+      "Qty": 22
     },
     {
       "Symbol": "SUNPHARMA",
-      "plan_date": "2026-12-15",
-      "SignalClose": 2042.6,
+      "plan_date": "2026-12-16",
+      "SignalClose": 2084.3,
       "Low20_Stop": 1851.5,
       "Qty": 9
     },
     {
-      "Symbol": "EICHERMOT",
-      "plan_date": "2026-12-15",
-      "SignalClose": 8460.0,
-      "Low20_Stop": 7610.5,
-      "Qty": 2
-    },
-    {
-      "Symbol": "PRIVISCL",
-      "plan_date": "2026-12-15",
-      "SignalClose": 3957.0,
-      "Low20_Stop": 3320.0,
-      "Qty": 5
+      "Symbol": "CHOICEIN",
+      "plan_date": "2026-12-16",
+      "SignalClose": 789.85,
+      "Low20_Stop": 709.5,
+      "Qty": 25
     },
     {
       "Symbol": "LT",
-      "plan_date": "2026-12-15",
-      "SignalClose": 4261.0,
+      "plan_date": "2026-12-16",
+      "SignalClose": 4290.0,
       "Low20_Stop": 4080.0,
       "Qty": 4
     },
     {
-      "Symbol": "BIOCON",
-      "plan_date": "2026-12-15",
-      "SignalClose": 421.0,
-      "Low20_Stop": 355.5,
-      "Qty": 47
-    },
-    {
-      "Symbol": "COROMANDEL",
-      "plan_date": "2026-12-15",
-      "SignalClose": 2109.5,
-      "Low20_Stop": 1893.9,
-      "Qty": 9
+      "Symbol": "BLS",
+      "plan_date": "2026-12-16",
+      "SignalClose": 248.37,
+      "Low20_Stop": 214.05,
+      "Qty": 80
     }
   ],
   "pending_sells": [],
@@ -174,6 +139,13 @@
       "open_value": 88840.8,
       "equity": 99678.65,
       "bench_close": 24200.5
+    },
+    {
+      "date": "2026-12-16",
+      "cash": 10837.85,
+      "open_value": 89093.85,
+      "equity": 99931.7,
+      "bench_close": 24001.4
     }
   ]
 }
