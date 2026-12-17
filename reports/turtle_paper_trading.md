@@ -1,14 +1,14 @@
 # NIRMAN 360 — Turtle v2 Paper Trading (S14 Champion: 50D High / 20D Low)
-Start: 2026-12-10 · Last bar: 2026-12-16 · Paper capital: ₹1,00,000 (no real money)
+Start: 2026-12-10 · Last bar: 2026-12-17 · Paper capital: ₹1,00,000 (no real money)
 
 ⚠️ Sample chhota hai (0 closed trades). Ye ek live forward test hai (alag ₹1,00,000 virtual capital). Kam se kam 20+ trades ke baad real pattern dekhna.
 
 ## 1. Summary
 | Metric | Value |
 |---|---|
-| Equity now | **₹99,932** |
-| Return since start | **-0.07%** |
-| Nifty 500 (same period) | -0.46% |
+| Equity now | **₹100,678** |
+| Return since start | **+0.68%** |
+| Nifty 500 (same period) | -0.34% |
 | Max drawdown (paper equity) | -1.66% |
 | Closed trades | 0 |
 | Win rate | — |
@@ -19,24 +19,24 @@ Start: 2026-12-10 · Last bar: 2026-12-16 · Paper capital: ₹1,00,000 (no real
 ## 2. Open positions
 | Symbol | Entry date | Entry ₹ | Qty | 20D Low Stop ₹ | Last close ₹ | Unrealised | Status |
 |---|---|---:|---:|---:|---:|---:|---|
-| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 10991.00 | 13296.00 | +5.51% | HOLD |
-| CUPID | 2026-12-11 | 469.00 | 42 | 351.85 | 445.90 | -4.93% | HOLD |
-| ETERNAL | 2026-12-11 | 403.00 | 49 | 356.50 | 406.95 | +0.98% | HOLD |
-| NH | 2026-12-11 | 2079.20 | 9 | 1848.50 | 2056.70 | -1.08% | HOLD |
-| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1738.00 | 2068.80 | +2.42% | HOLD |
+| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11085.00 | 13433.00 | +6.59% | HOLD |
+| CUPID | 2026-12-11 | 469.00 | 42 | 356.60 | 430.95 | -8.11% | HOLD |
+| ETERNAL | 2026-12-11 | 403.00 | 49 | 356.50 | 412.35 | +2.32% | HOLD |
+| NH | 2026-12-11 | 2079.20 | 9 | 1848.50 | 2076.60 | -0.13% | HOLD |
+| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1750.40 | 2157.00 | +6.78% | HOLD |
 
 ## 3. Queued entries for next session (Max 5 Total Positions)
 | Symbol | Signal Close ₹ | 20D Low Stop ₹ | Qty (20%) |
 |---|---:|---:|---:|
-| RUBICON | 2130.80 | 1640.00 | 9 |
-| GLENMARK | 3125.20 | 2601.90 | 6 |
-| TORNTPHARM | 5184.50 | 4592.60 | 3 |
-| DATAPATTNS | 5049.00 | 4040.00 | 3 |
-| ASTERDM | 872.85 | 725.10 | 22 |
-| SUNPHARMA | 2084.30 | 1851.50 | 9 |
-| CHOICEIN | 789.85 | 709.50 | 25 |
-| LT | 4290.00 | 4080.00 | 4 |
-| BLS | 248.37 | 214.05 | 80 |
+| ATHERENERG | 2175.00 | 1861.00 | 9 |
+| ANANDRATHI | 2505.00 | 2349.40 | 7 |
+| NAVINFLUOR | 11959.00 | 9813.00 | 1 |
+| GLENMARK | 3291.00 | 2601.90 | 6 |
+| INOXINDIA | 2686.40 | 2066.00 | 7 |
+| ZYDUSLIFE | 1333.50 | 1152.10 | 14 |
+| POONAWALLA | 536.15 | 488.35 | 37 |
+| BIOCON | 430.00 | 355.50 | 46 |
+| BLS | 280.50 | 214.05 | 71 |
 _Next open par fill hoga (agar open signal close se 2% se zyada gap-up na ho)._
 
 ## 4. Last 10 closed trades
