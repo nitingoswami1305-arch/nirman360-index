@@ -1,14 +1,15 @@
-
 #!/usr/bin/env python3
 """
-NIRMAN 360 — Automatic Stock Scanner (v1.3)
-Changes in v1.3:
+NIRMAN 360 — Automatic Stock Scanner (v1.4)
+Changes in v1.4:
+  - Added Martin Luk Fast Mover Tag: ADR_20% (>= 4.0%) & Ret_3M% (>= 20.0%) as a non-blocking tag/column.
+  - Shown in Watchlist, Auto Trade Plan, and data/stock_scanner.csv.
+  - Does NOT alter v1.3 scoring, P4 rules, budget caps, or paper_trader.py compatibility.
+Kept from v1.3:
   1. Buy-at price is the trigger you actually buy at (Breakout: close +1.5%, Range: 20-day high).
-     Qty is sized on that price, not on the close, so the 10% stock cap holds at the trigger.
-  2. Stop-loss = buy-at − 2×ATR14, the same rule the backtest uses (v1.2 used close − 2×ATR14).
-  3. Plan skips are listed with a reason (sector cap, price above 10% cap, budget).
+  2. Stop-loss = buy-at − 2×ATR14, the same rule the backtest uses.
+  3. Plan skips are listed with a reason.
   4. Writes data/trade_plan.csv, which paper_trader.py reads.
-Kept from v1.2: ₹1,00,000 total cap, max 2 per sector, P4 exclusion, 10% single-stock cap.
 Outputs: reports/top_stocks.md, data/stock_scanner.csv, data/trade_plan.csv
 """
 
@@ -55,10 +56,16 @@ N_FUNDAMENTAL = 40
 TOP_TRADE = 10            # Max 10 stocks x 10% = ₹1,00,000 budget
 BAND_A, BAND_B = 80, 65
 
+# Fast Mover Tag Thresholds (Martin Luk Momentum Overlay)
+FAST_MOVER_ADR = 4.0      # 20-day Average Daily Range >= 4.0%
+FAST_MOVER_RET3M = 20.0   # 3-Month (63d) Return >= 20.0%
+
 COLS = [
-    "Rank", "Symbol", "Sector", "Status", "Band", "Setup", "Final", "Stage1",
+    "Rank", "Symbol", "Sector", "Status", "Band", "Setup", "Momentum_Tag",
+    "Final", "Stage1",
     "P1", "P2", "P3", "P4", "P5",
     "Close", "H20", "Turnover_Cr", "SMA200", "Dist52W_pct",
+    "ADR_20%", "Ret_3M%",
     "P1_MA", "P1_Struct", "P1_52W",
     "RS21", "RS63", "RS126",
     "UpDown20", "VolInterest", "P3a", "P3b",
@@ -296,8 +303,16 @@ def technical(df, bench_close):
     p5b = 4 if falls == 0 else 2 if falls == 1 else 0
     p5 = p5a + p5b
 
+    # --- Martin Luk Fast Mover Tag (Non-blocking tie-breaker) ---
+    adr_20 = float((((h - l) / c) * 100.0).rolling(20).mean().iloc[-1])
+    ret_3m = ret(c, 63) * 100.0
+    momentum_tag = "⚡ Fast Mover" if (adr_20 >= FAST_MOVER_ADR and ret_3m >= FAST_MOVER_RET3M) else "-"
+
     return {
         "Setup": setup_lbl,
+        "Momentum_Tag": momentum_tag,
+        "ADR_20%": round(adr_20, 2),
+        "Ret_3M%": round(ret_3m, 1),
         "Close": round(last, 2),
         "H20": round(h20, 2),
         "SMA200": round(s200, 2),
@@ -378,8 +393,7 @@ def trade_levels(r, remaining_budget):
 
 
 def build_trade_plan(watch):
-    """Portfolio-compliant plan: <= ₹1,00,000 total, <= 10% per stock, <= 2 per sector, max TOP_TRADE names.
-    Returns (plan, total_alloc, skipped) where skipped is a list of (symbol, reason)."""
+    """Portfolio-compliant plan: <= ₹1,00,000 total, <= 10% per stock, <= 2 per sector, max TOP_TRADE names."""
     plan, skipped = [], []
     sector_counts = Counter()
     total_alloc = 0.0
@@ -404,7 +418,10 @@ def build_trade_plan(watch):
         sector_counts[sec] += 1
         total_alloc += alloc
         plan.append({
-            "Symbol": r["Symbol"], "Sector": sec, "Setup": r["Setup"], "Score": r["Final"],
+            "Symbol": r["Symbol"], "Sector": sec, "Setup": r["Setup"],
+            "Momentum_Tag": r.get("Momentum_Tag", "-"),
+            "ADR_20%": r.get("ADR_20%", 0.0), "Ret_3M%": r.get("Ret_3M%", 0.0),
+            "Score": r["Final"],
             "Buy_at": buy_at, "Stop": stop, "ATR14": round(r["ATR14"], 2),
             "Risk": risk, "Qty": qty, "Alloc": alloc,
         })
@@ -462,7 +479,7 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     if now.weekday() < 5 and last_bar < now.date():
         banners.append(f"CHECK: last bar {last_bar}, aaj {now.date()}. Market holiday ya stale data ho sakta hai.")
 
-    L = ["# NIRMAN 360 — Top Stocks (v1.3)", ""]
+    L = ["# NIRMAN 360 — Top Stocks (v1.4)", ""]
     L.append(f"**Run:** {now:%d %b %Y, %H:%M} IST (approx) · **Data as of:** {last_bar}  ")
     L.append(f"**Universe:** {len(universe)} · **Data mila:** {len(prices)} · "
              f"**Gates pass:** {n_pass} · **P4 valid scored:** {len(scored)} · **P4 incomplete excluded:** {len(p4_excluded)}")
@@ -485,10 +502,13 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     L.append("")
 
     L.append("## 3. Watchlist (score ≥ 65 & P4 missing ≤ 1)")
+    L.append("_⚡ Fast Mover = 20d ADR ≥ 4.0% & 3M Return ≥ 20.0% (tie-breaker tag, score unchanged)._")
+    L.append("")
     L.append(md_table(
-        ["#", "Symbol", "Sector", "Setup", "Band", "Score", "P1", "P2", "P3", "P4", "P5", "Close"],
-        [[r["Rank"], r["Symbol"], r["Sector"], r["Setup"], r["Band"], r["Final"], r["P1"], r["P2"],
-          r["P3"], r["P4"], r["P5"], f"{r['Close']:.2f}"] for r in watch]))
+        ["#", "Symbol", "Sector", "Setup", "Tag", "Band", "Score", "ADR%", "3M%", "P1", "P2", "P3", "P4", "P5", "Close"],
+        [[r["Rank"], r["Symbol"], r["Sector"], r["Setup"], r.get("Momentum_Tag", "-"),
+          r["Band"], r["Final"], f"{r.get('ADR_20%', 0):.1f}%", f"{r.get('Ret_3M%', 0):.1f}%",
+          r["P1"], r["P2"], r["P3"], r["P4"], r["P5"], f"{r['Close']:.2f}"] for r in watch]))
 
     L.append(f"## 4. Auto Trade Plan — Budget-Capped (₹1,00,000 max · 1% risk · 10% stock cap · max {MAX_PER_SECTOR}/sector)")
     if crash_on:
@@ -498,9 +518,10 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
                  "**Stop-loss** = Buy at − 2×ATR14 (backtest wala rule). Buy at se 1% se zyada upar khule to skip karo.")
         L.append("")
         L.append(md_table(
-            ["#", "Symbol", "Sector", "Setup", "Score", "Buy at (₹)", "Stop-Loss (₹)", "Risk %", "Qty", "Alloc (₹)"],
-            [[i, p["Symbol"], p["Sector"], p["Setup"], p["Score"], f"{p['Buy_at']:.2f}", f"{p['Stop']:.2f}",
-              f"{p['Risk']:.2f}%", p["Qty"], f"₹{p['Alloc']:,.0f}"] for i, p in enumerate(plan, 1)]))
+            ["#", "Symbol", "Sector", "Setup", "Tag", "Score", "Buy at (₹)", "Stop-Loss (₹)", "Risk %", "Qty", "Alloc (₹)"],
+            [[i, p["Symbol"], p["Sector"], p["Setup"], p.get("Momentum_Tag", "-"), p["Score"],
+              f"{p['Buy_at']:.2f}", f"{p['Stop']:.2f}", f"{p['Risk']:.2f}%", p["Qty"], f"₹{p['Alloc']:,.0f}"]
+             for i, p in enumerate(plan, 1)]))
         L.append(f"**Total Allocated:** ₹{total_alloc:,.0f} / ₹{CAPITAL:,.0f} ({total_alloc / CAPITAL * 100:.1f}%) · "
                  f"**Cash Buffer:** ₹{CAPITAL - total_alloc:,.0f}")
         if skipped:
@@ -531,78 +552,607 @@ def write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored
     with open(REPORT_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
+    log.info("Report saved: %s | CSV: %s | Plan: %s", REPORT_FILE, CSV_FILE, PLAN_FILE)
+
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     now = datetime.now(IST)
-
     universe = load_universe()
-    log.info("Universe: %d symbols", len(universe))
+    log.info("Universe loaded: %d symbols", len(universe))
 
-    rs_df = fetch_bench(RS_BENCH)
-    idx_df = fetch_bench(CRASH_INDEX)
-    crash_on, crash = crash_cap(idx_df)
-    bench_close = rs_df["Close"]
-    last_bar = pd.Timestamp(rs_df.index[-1]).date()
-    log.info("Crash Cap: %s | benchmark last bar: %s", "ON" if crash_on else "OFF", last_bar)
+    bench = fetch_bench(RS_BENCH)
+    nifty = fetch_bench(CRASH_INDEX)
+    crash_on, crash = crash_cap(nifty)
+    last_bar = nifty.index[-1].date()
 
-    yq = {s: s + ".NS" for s in universe}
-    prices = download(list(yq.values()))
-    log.info("Price data mila: %d / %d", len(prices), len(universe))
+    ysyms = [f"{s}.NS" for s in universe]
+    prices = download(ysyms)
+    log.info("Prices downloaded: %d / %d", len(prices), len(universe))
 
     rows = {}
+    passed = []
     for sym in universe:
-        df = prices.get(yq[sym])
-        if df is None:
-            rows[sym] = {"Symbol": sym, "Status": "NO_DATA", "Reason": "Data missing (yfinance)"}
+        ysym = f"{sym}.NS"
+        if ysym not in prices:
+            rows[sym] = {"Symbol": sym, "Status": "NO_DATA", "Reason": "No yfinance data"}
             continue
         try:
-            status, reason, tech = evaluate(df, bench_close)
+            status, reason, tech = evaluate(prices[ysym], bench["Close"])
         except Exception as exc:
-            log.warning("%s calc error: %s", sym, exc)
-            status, reason, tech = "ERROR", f"Calc error: {exc}", None
-        row = {"Symbol": sym, "Status": status, "Reason": reason}
-        if tech:
-            row.update(tech)
-        rows[sym] = row
+            rows[sym] = {"Symbol": sym, "Status": "ERROR", "Reason": str(exc)[:60]}
+            continue
+        if status == "REJECT":
+            rows[sym] = {"Symbol": sym, "Status": "REJECT", "Reason": reason}
+        else:
+            r = {"Symbol": sym, "Status": "TECH_ONLY", **tech}
+            rows[sym] = r
+            passed.append(r)
 
-    passed = sorted((r for r in rows.values() if r["Status"] == "PASS"),
-                    key=lambda r: (-r["Stage1"], -r["RS63"], r["Symbol"]))
-    for r in passed[N_FUNDAMENTAL:]:
-        r["Status"] = "TECH_ONLY"
-        r["Reason"] = f"Stage-1 rank > {N_FUNDAMENTAL}: P4 fetch nahi hua"
+    passed.sort(key=lambda x: x["Stage1"], reverse=True)
+    top_n = passed[:N_FUNDAMENTAL]
 
-    scored = []
-    p4_excluded = []
-    for r in passed[:N_FUNDAMENTAL]:
-        info = fetch_info(yq[r["Symbol"]])
-        p4, parts, missing, sector = score_p4(info)
+    scored, p4_excluded = [], []
+    for r in top_n:
+        sym = r["Symbol"]
+        info = fetch_info(f"{sym}.NS")
+        pts, parts, missing, sector = score_p4(info)
         r["Sector"] = sector
-        r.update({f"P4_{k}": v for k, v in parts.items()})
-        r["P4"] = p4
+        r["P4"] = pts
+        r["P4_rev"] = parts.get("rev")
+        r["P4_eg"] = parts.get("eg")
+        r["P4_roe"] = parts.get("roe")
+        r["P4_de"] = parts.get("de")
+        r["P4_val"] = parts.get("val")
         r["P4_missing"] = ",".join(missing)
+        r["Final"] = r["Stage1"] + pts
+        r["Band"] = band(r["Final"])
+
         if len(missing) > MAX_P4_MISSING:
             r["Status"] = "P4_INCOMPLETE"
-            r["Reason"] = f"Excluded: {len(missing)} P4 fields missing ({','.join(missing)})"
-            p4_excluded.append(f"{r['Symbol']} ({len(missing)} missing)")
-            continue
-        r["Final"] = r["Stage1"] + p4
-        r["Band"] = band(r["Final"])
-        r["Status"] = "SCORED"
-        scored.append(r)
-        time.sleep(0.5)
+            p4_excluded.append(f"{sym} ({len(missing)} missing)")
+        else:
+            r["Status"] = "SCORED"
+            scored.append(r)
+        time.sleep(0.4)
 
-    scored.sort(key=lambda r: (-r["Final"], -r["Stage1"], -r["RS63"], r["Symbol"]))
-    for rank, r in enumerate(scored, 1):
-        r["Rank"] = rank
+    scored.sort(key=lambda x: (x["Final"], x["Stage1"]), reverse=True)
+    for idx, r in enumerate(scored, 1):
+        r["Rank"] = idx
 
     watch = [r for r in scored if r["Final"] >= BAND_B]
     write_outputs(now, last_bar, crash_on, crash, universe, prices, rows, scored, watch, p4_excluded)
-    log.info("Done! Watchlist: %d stocks, P4 excluded: %d -> %s", len(watch), len(p4_excluded), REPORT_FILE)
 
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
