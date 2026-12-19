@@ -151,20 +151,20 @@
    "Qty": 13
   },
   {
-   "Symbol": "TECHM",
-   "plan_date": "2026-12-18",
-   "Buy_at": 978.9,
-   "Stop": 923.22,
-   "ATR14": 27.84,
-   "Qty": 10
-  },
-  {
    "Symbol": "CPPLUS",
    "plan_date": "2026-12-18",
    "Buy_at": 4681.8,
    "Stop": 4362.3,
    "ATR14": 159.75,
    "Qty": 2
+  },
+  {
+   "Symbol": "AETHER",
+   "plan_date": "2026-12-18",
+   "Buy_at": 2045.83,
+   "Stop": 1904.29,
+   "ATR14": 70.77,
+   "Qty": 4
   }
  ],
  "closed": [

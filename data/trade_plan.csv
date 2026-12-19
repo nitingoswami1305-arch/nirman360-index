@@ -7,5 +7,5 @@ plan_date,Symbol,Sector,Setup,Score,Buy_at,Stop,ATR14,Qty,Alloc,Risk_pct
 2026-12-18,RUBICON,Healthcare,Breakout,92,2223.86,2075.24,74.31,4,8895.44,6.68
 2026-12-18,MEDANTA,Healthcare,Breakout,90,1620.14,1513.14,53.5,6,9720.84,6.6
 2026-12-18,KALYANKJIL,Consumer Cyclical,Breakout,89,736.69,681.35,27.67,13,9576.97,7.51
-2026-12-18,TECHM,Technology,Range HH+HL,89,978.9,923.22,27.84,10,9789.0,5.69
 2026-12-18,CPPLUS,Industrials,Range HH+HL,87,4681.8,4362.3,159.75,2,9363.6,6.82
+2026-12-18,AETHER,Basic Materials,Breakout,86,2045.83,1904.29,70.77,4,8183.32,6.92

@@ -41,8 +41,8 @@
 | RUBICON | 2223.86 | 2075.24 | 4 |
 | MEDANTA | 1620.14 | 1513.14 | 6 |
 | KALYANKJIL | 736.69 | 681.35 | 13 |
-| TECHM | 978.90 | 923.22 | 10 |
 | CPPLUS | 4681.80 | 4362.30 | 2 |
+| AETHER | 2045.83 | 1904.29 | 4 |
 _Gap-up 1% se zyada ho to order skip hoga._
 
 ## 4. Last 10 closed trades
