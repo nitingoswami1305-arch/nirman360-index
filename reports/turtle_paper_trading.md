@@ -1,15 +1,15 @@
 # NIRMAN 360 — Turtle v2 Paper Trading (S14 Champion: 50D High / 20D Low)
-Start: 2026-12-10 · Last bar: 2026-12-18 · Paper capital: ₹1,00,000 (no real money)
+Start: 2026-12-10 · Last bar: 2026-12-21 · Paper capital: ₹1,00,000 (no real money)
 
 ⚠️ Sample chhota hai (0 closed trades). Ye ek live forward test hai (alag ₹1,00,000 virtual capital). Kam se kam 20+ trades ke baad real pattern dekhna.
 
 ## 1. Summary
 | Metric | Value |
 |---|---|
-| Equity now | **₹100,942** |
-| Return since start | **+0.94%** |
-| Nifty 500 (same period) | +0.04% |
-| Max drawdown (paper equity) | -1.66% |
+| Equity now | **₹98,824** |
+| Return since start | **-1.18%** |
+| Nifty 500 (same period) | -0.81% |
+| Max drawdown (paper equity) | -2.19% |
 | Closed trades | 0 |
 | Win rate | — |
 | Avg win / avg loss | — / — |
@@ -19,25 +19,22 @@ Start: 2026-12-10 · Last bar: 2026-12-18 · Paper capital: ₹1,00,000 (no real
 ## 2. Open positions
 | Symbol | Entry date | Entry ₹ | Qty | 20D Low Stop ₹ | Last close ₹ | Unrealised | Status |
 |---|---|---:|---:|---:|---:|---:|---|
-| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11271.00 | 13348.00 | +5.92% | HOLD |
-| CUPID | 2026-12-11 | 469.00 | 42 | 356.60 | 442.85 | -5.58% | HOLD |
-| ETERNAL | 2026-12-11 | 403.00 | 49 | 356.50 | 410.25 | +1.80% | HOLD |
-| NH | 2026-12-11 | 2079.20 | 9 | 1848.50 | 2115.90 | +1.77% | HOLD |
-| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1772.10 | 2112.30 | +4.57% | HOLD |
+| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11304.00 | 13025.00 | +3.36% | HOLD |
+| CUPID | 2026-12-11 | 469.00 | 42 | 357.75 | 431.70 | -7.95% | HOLD |
+| ETERNAL | 2026-12-11 | 403.00 | 49 | 360.35 | 401.40 | -0.40% | HOLD |
+| NH | 2026-12-11 | 2079.20 | 9 | 1868.00 | 1977.50 | -4.89% | HOLD |
+| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1775.00 | 2151.50 | +6.51% | HOLD |
 
 ## 3. Queued entries for next session (Max 5 Total Positions)
 | Symbol | Signal Close ₹ | 20D Low Stop ₹ | Qty (20%) |
 |---|---:|---:|---:|
-| ATHERENERG | 2200.10 | 1861.00 | 9 |
-| RUBICON | 2191.00 | 1655.00 | 9 |
-| ANANDRATHI | 2540.00 | 2349.40 | 7 |
-| AETHER | 2015.60 | 1565.10 | 9 |
-| NAVINFLUOR | 12090.00 | 9813.00 | 1 |
-| HONASA | 572.30 | 507.75 | 34 |
-| NYKAA | 385.00 | 349.30 | 51 |
-| TORNTPHARM | 5264.00 | 4611.20 | 3 |
-| ACE | 1380.90 | 1161.75 | 14 |
-| MARICO | 972.00 | 905.15 | 20 |
+| BELRISE | 279.67 | 231.50 | 71 |
+| HAL | 5762.50 | 4755.00 | 3 |
+| ENGINERSIN | 325.65 | 287.00 | 61 |
+| DATAPATTNS | 5190.70 | 4108.00 | 3 |
+| PRIVISCL | 4181.20 | 3546.00 | 4 |
+| ANURAS | 1440.70 | 1263.70 | 13 |
+| POLYMED | 1885.80 | 1525.10 | 10 |
 _Next open par fill hoga (agar open signal close se 2% se zyada gap-up na ho)._
 
 ## 4. Last 10 closed trades

@@ -1,6 +1,6 @@
 {
   "start_date": "2026-12-10",
-  "last_bar": "2026-12-18",
+  "last_bar": "2026-12-21",
   "cash": 10837.850940551769,
   "positions": {
     "CUPID": {
@@ -8,147 +8,91 @@
       "entry_px": 469.0,
       "entry_cost": 19747.245,
       "qty": 42,
-      "stop": 356.6,
-      "last_close": 442.8500061035156
+      "stop": 357.75,
+      "last_close": 431.70001220703125
     },
     "SAILIFE": {
       "entry_date": "2026-12-11",
       "entry_px": 2020.0,
       "entry_cost": 18225.45,
       "qty": 9,
-      "stop": 1772.1,
-      "last_close": 2112.300048828125
+      "stop": 1775.0,
+      "last_close": 2151.5
     },
     "CRAFTSMAN": {
       "entry_date": "2026-12-11",
       "entry_px": 12602.0,
       "entry_cost": 12633.505,
       "qty": 1,
-      "stop": 11271.0,
-      "last_close": 13348.0
+      "stop": 11304.0,
+      "last_close": 13025.0
     },
     "ETERNAL": {
       "entry_date": "2026-12-11",
       "entry_px": 403.0,
       "entry_cost": 19796.3675,
       "qty": 49,
-      "stop": 356.5,
-      "last_close": 410.25
+      "stop": 360.35,
+      "last_close": 401.3999938964844
     },
     "NH": {
       "entry_date": "2026-12-11",
       "entry_px": 2079.199951171875,
       "entry_cost": 18759.58155944824,
       "qty": 9,
-      "stop": 1848.5,
-      "last_close": 2115.89990234375
+      "stop": 1868.0,
+      "last_close": 1977.5
     }
   },
   "pending_buys": [
     {
-      "Symbol": "ATHERENERG",
-      "plan_date": "2026-12-18",
-      "SignalClose": 2200.1,
-      "Low20_Stop": 1861.0,
-      "Qty": 9
+      "Symbol": "BELRISE",
+      "plan_date": "2026-12-21",
+      "SignalClose": 279.67,
+      "Low20_Stop": 231.5,
+      "Qty": 71
     },
     {
-      "Symbol": "RUBICON",
-      "plan_date": "2026-12-18",
-      "SignalClose": 2191.0,
-      "Low20_Stop": 1655.0,
-      "Qty": 9
-    },
-    {
-      "Symbol": "ANANDRATHI",
-      "plan_date": "2026-12-18",
-      "SignalClose": 2540.0,
-      "Low20_Stop": 2349.4,
-      "Qty": 7
-    },
-    {
-      "Symbol": "AETHER",
-      "plan_date": "2026-12-18",
-      "SignalClose": 2015.6,
-      "Low20_Stop": 1565.1,
-      "Qty": 9
-    },
-    {
-      "Symbol": "NAVINFLUOR",
-      "plan_date": "2026-12-18",
-      "SignalClose": 12090.0,
-      "Low20_Stop": 9813.0,
-      "Qty": 1
-    },
-    {
-      "Symbol": "HONASA",
-      "plan_date": "2026-12-18",
-      "SignalClose": 572.3,
-      "Low20_Stop": 507.75,
-      "Qty": 34
-    },
-    {
-      "Symbol": "NYKAA",
-      "plan_date": "2026-12-18",
-      "SignalClose": 385.0,
-      "Low20_Stop": 349.3,
-      "Qty": 51
-    },
-    {
-      "Symbol": "TORNTPHARM",
-      "plan_date": "2026-12-18",
-      "SignalClose": 5264.0,
-      "Low20_Stop": 4611.2,
+      "Symbol": "HAL",
+      "plan_date": "2026-12-21",
+      "SignalClose": 5762.5,
+      "Low20_Stop": 4755.0,
       "Qty": 3
     },
     {
-      "Symbol": "ACE",
-      "plan_date": "2026-12-18",
-      "SignalClose": 1380.9,
-      "Low20_Stop": 1161.75,
-      "Qty": 14
+      "Symbol": "ENGINERSIN",
+      "plan_date": "2026-12-21",
+      "SignalClose": 325.65,
+      "Low20_Stop": 287.0,
+      "Qty": 61
     },
     {
-      "Symbol": "MARICO",
-      "plan_date": "2026-12-18",
-      "SignalClose": 972.0,
-      "Low20_Stop": 905.15,
-      "Qty": 20
+      "Symbol": "DATAPATTNS",
+      "plan_date": "2026-12-21",
+      "SignalClose": 5190.7,
+      "Low20_Stop": 4108.0,
+      "Qty": 3
     },
     {
-      "Symbol": "URBANCO",
-      "plan_date": "2026-12-18",
-      "SignalClose": 206.25,
-      "Low20_Stop": 163.34,
-      "Qty": 96
+      "Symbol": "PRIVISCL",
+      "plan_date": "2026-12-21",
+      "SignalClose": 4181.2,
+      "Low20_Stop": 3546.0,
+      "Qty": 4
     },
     {
-      "Symbol": "GRANULES",
-      "plan_date": "2026-12-18",
-      "SignalClose": 872.05,
-      "Low20_Stop": 795.7,
-      "Qty": 22
+      "Symbol": "ANURAS",
+      "plan_date": "2026-12-21",
+      "SignalClose": 1440.7,
+      "Low20_Stop": 1263.7,
+      "Qty": 13
     },
     {
-      "Symbol": "GROWW",
-      "plan_date": "2026-12-18",
-      "SignalClose": 246.12,
-      "Low20_Stop": 214.75,
-      "Qty": 81
-    },
-    {
-      "Symbol": "COFORGE",
-      "plan_date": "2026-12-18",
-      "SignalClose": 2330.0,
-      "Low20_Stop": 1945.6,
-      "Qty": 8
-    },
-    {
-      "Symbol": "GRAPHITE",
-      "plan_date": "2026-12-18",
-      "SignalClose": 868.35,
-      "Low20_Stop": 760.0,
-      "Qty": 23
+      "Symbol": "POLYMED",
+      "plan_date": "2026-12-21",
+      "SignalClose": 1885.8,
+      "Low20_Stop": 1525.1,
+      "Qty": 10
     }
   ],
   "pending_sells": [],
@@ -202,6 +146,13 @@
       "open_value": 90103.75,
       "equity": 100941.6,
       "bench_close": 24122.05
+    },
+    {
+      "date": "2026-12-21",
+      "cash": 10837.85,
+      "open_value": 87986.0,
+      "equity": 98823.85,
+      "bench_close": 23916.5
     }
   ]
 }
