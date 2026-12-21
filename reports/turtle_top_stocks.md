@@ -1,5 +1,5 @@
 # NIRMAN 360 — Turtle v2 Scanner (S14 Champion: 50D High / 20D Low)
-**Run:** 21 Dec 2026, 19:46 IST · **Market Bar:** 2026-12-21 · **Crash Cap:** OFF  
+**Run:** 21 Dec 2026, 20:40 IST · **Market Bar:** 2026-12-21 · **Crash Cap:** OFF  
 **Rules:** Close > SMA200 · 20d Turnover ≥ ₹10 Cr · Fresh 50-Day High Breakout · Ranked by 6M+12M Vol-Adj Momentum · Max 5 Positions (20% each)
 
 ## 1. Fresh 50-Day High Breakouts (7 found — Top 15 Queued)
