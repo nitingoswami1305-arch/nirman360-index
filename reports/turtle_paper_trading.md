@@ -1,15 +1,15 @@
 # NIRMAN 360 — Turtle v2 Paper Trading (S14 Champion: 50D High / 20D Low)
-Start: 2026-12-10 · Last bar: 2026-12-21 · Paper capital: ₹1,00,000 (no real money)
+Start: 2026-12-10 · Last bar: 2026-12-22 · Paper capital: ₹1,00,000 (no real money)
 
 ⚠️ Sample chhota hai (0 closed trades). Ye ek live forward test hai (alag ₹1,00,000 virtual capital). Kam se kam 20+ trades ke baad real pattern dekhna.
 
 ## 1. Summary
 | Metric | Value |
 |---|---|
-| Equity now | **₹98,824** |
-| Return since start | **-1.18%** |
-| Nifty 500 (same period) | -0.81% |
-| Max drawdown (paper equity) | -2.19% |
+| Equity now | **₹97,218** |
+| Return since start | **-2.78%** |
+| Nifty 500 (same period) | -1.34% |
+| Max drawdown (paper equity) | -3.78% |
 | Closed trades | 0 |
 | Win rate | — |
 | Avg win / avg loss | — / — |
@@ -19,22 +19,20 @@ Start: 2026-12-10 · Last bar: 2026-12-21 · Paper capital: ₹1,00,000 (no real
 ## 2. Open positions
 | Symbol | Entry date | Entry ₹ | Qty | 20D Low Stop ₹ | Last close ₹ | Unrealised | Status |
 |---|---|---:|---:|---:|---:|---:|---|
-| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11304.00 | 13025.00 | +3.36% | HOLD |
-| CUPID | 2026-12-11 | 469.00 | 42 | 357.75 | 431.70 | -7.95% | HOLD |
-| ETERNAL | 2026-12-11 | 403.00 | 49 | 360.35 | 401.40 | -0.40% | HOLD |
-| NH | 2026-12-11 | 2079.20 | 9 | 1868.00 | 1977.50 | -4.89% | HOLD |
-| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1775.00 | 2151.50 | +6.51% | HOLD |
+| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11304.00 | 13170.00 | +4.51% | HOLD |
+| CUPID | 2026-12-11 | 469.00 | 42 | 357.75 | 402.90 | -14.09% | HOLD |
+| ETERNAL | 2026-12-11 | 403.00 | 49 | 360.35 | 397.95 | -1.25% | HOLD |
+| NH | 2026-12-11 | 2079.20 | 9 | 1847.00 | 1969.60 | -5.27% | HOLD |
+| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1775.00 | 2118.10 | +4.86% | HOLD |
 
 ## 3. Queued entries for next session (Max 5 Total Positions)
 | Symbol | Signal Close ₹ | 20D Low Stop ₹ | Qty (20%) |
 |---|---:|---:|---:|
-| BELRISE | 279.67 | 231.50 | 71 |
-| HAL | 5762.50 | 4755.00 | 3 |
-| ENGINERSIN | 325.65 | 287.00 | 61 |
-| DATAPATTNS | 5190.70 | 4108.00 | 3 |
-| PRIVISCL | 4181.20 | 3546.00 | 4 |
-| ANURAS | 1440.70 | 1263.70 | 13 |
-| POLYMED | 1885.80 | 1525.10 | 10 |
+| LAURUSLABS | 2860.00 | 2371.10 | 6 |
+| ACUTAAS | 4443.50 | 3808.20 | 4 |
+| GLENMARK | 3330.80 | 2660.10 | 6 |
+| CYIENT | 1494.80 | 1135.20 | 13 |
+| LTTS | 4709.80 | 4150.00 | 4 |
 _Next open par fill hoga (agar open signal close se 2% se zyada gap-up na ho)._
 
 ## 4. Last 10 closed trades
