@@ -1,6 +1,6 @@
 {
  "start_date": "2026-12-04",
- "last_bar": "2026-12-22",
+ "last_bar": "2026-12-23",
  "cash": 8914.63516299627,
  "positions": {
   "ACUTAAS": {
@@ -8,18 +8,18 @@
    "entry_date": "2026-12-07",
    "entry_px": 4265.39990234375,
    "entry_cost": 8552.126804199219,
-   "stop": 4158.483892511113,
-   "high_close": 4443.5,
-   "last_close": 4443.5
+   "stop": 4242.556471377318,
+   "high_close": 4525.0,
+   "last_close": 4525.0
   },
   "SAILIFE": {
    "qty": 4,
    "entry_date": "2026-12-08",
    "entry_px": 2012.03,
    "entry_cost": 8068.2402999999995,
-   "stop": 2021.8568240317397,
-   "high_close": 2157.0,
-   "last_close": 2118.10009765625
+   "stop": 2068.6385972890607,
+   "high_close": 2217.89990234375,
+   "last_close": 2217.89990234375
   },
   "SANSERA": {
    "qty": 1,
@@ -28,7 +28,7 @@
    "entry_cost": 5278.784049999999,
    "stop": 5057.577370694604,
    "high_close": 5413.10009765625,
-   "last_close": 5219.60009765625
+   "last_close": 5347.7001953125
   },
   "FLUOROCHEM": {
    "qty": 1,
@@ -37,16 +37,16 @@
    "entry_cost": 5693.197499999999,
    "stop": 5334.408231435684,
    "high_close": 5679.0,
-   "last_close": 5465.7998046875
+   "last_close": 5614.2001953125
   },
   "MINDACORP": {
    "qty": 12,
    "entry_date": "2026-12-15",
    "entry_px": 792.31,
    "entry_cost": 9531.4893,
-   "stop": 773.2137580405376,
+   "stop": 774.912775354734,
    "high_close": 829.4000244140625,
-   "last_close": 815.5
+   "last_close": 814.4000244140625
   },
   "RUBICON": {
    "qty": 4,
@@ -55,34 +55,34 @@
    "entry_cost": 8672.6676,
    "stop": 2042.385885941701,
    "high_close": 2191.0,
-   "last_close": 2092.89990234375
+   "last_close": 2147.199951171875
   },
   "HONASA": {
    "qty": 17,
    "entry_date": "2026-12-18",
    "entry_px": 561.0,
    "entry_cost": 9560.842499999999,
-   "stop": 531.4606861198197,
-   "high_close": 572.2999877929688,
-   "last_close": 569.4500122070312
+   "stop": 533.8742285348773,
+   "high_close": 576.3499755859375,
+   "last_close": 576.3499755859375
   },
   "BSE": {
    "qty": 2,
    "entry_date": "2026-12-21",
    "entry_px": 4381.86,
    "entry_cost": 8785.629299999999,
-   "stop": 4121.48145301561,
+   "stop": 4129.108450793274,
    "high_close": 4381.86,
-   "last_close": 4285.89990234375
+   "last_close": 4312.10009765625
   },
   "ENGINERSIN": {
    "qty": 30,
    "entry_date": "2026-12-22",
    "entry_px": 330.53,
    "entry_cost": 9940.68975,
-   "stop": 305.21290272908357,
+   "stop": 306.0784088333735,
    "high_close": 330.53,
-   "last_close": 327.70001220703125
+   "last_close": 324.70001220703125
   },
   "BELRISE": {
    "qty": 35,
@@ -90,90 +90,90 @@
    "entry_px": 283.87,
    "entry_cost": 9960.288625000001,
    "stop": 265.25,
-   "high_close": 283.87,
-   "last_close": 278.8399963378906
+   "high_close": 284.75,
+   "last_close": 284.75
   }
  },
  "pending": [
   {
+   "Symbol": "BOSCHLTD",
+   "plan_date": "2026-12-23",
+   "Buy_at": 3319.05,
+   "Stop": 3101.01,
+   "ATR14": 109.02,
+   "Qty": 3
+  },
+  {
    "Symbol": "BSE",
-   "plan_date": "2026-12-22",
+   "plan_date": "2026-12-23",
    "Buy_at": 4386.9,
-   "Stop": 4126.52,
-   "ATR14": 130.19,
-   "Qty": 2
-  },
-  {
-   "Symbol": "GROWW",
-   "plan_date": "2026-12-22",
-   "Buy_at": 247.64,
-   "Stop": 232.66,
-   "ATR14": 7.49,
-   "Qty": 40
-  },
-  {
-   "Symbol": "ACUTAAS",
-   "plan_date": "2026-12-22",
-   "Buy_at": 4510.15,
-   "Stop": 4225.13,
-   "ATR14": 142.51,
+   "Stop": 4134.14,
+   "ATR14": 126.38,
    "Qty": 2
   },
   {
    "Symbol": "HONASA",
-   "plan_date": "2026-12-22",
+   "plan_date": "2026-12-23",
    "Buy_at": 581.3,
-   "Stop": 538.66,
-   "ATR14": 21.32,
+   "Stop": 538.82,
+   "ATR14": 21.24,
    "Qty": 17
   },
   {
-   "Symbol": "ENGINERSIN",
-   "plan_date": "2026-12-22",
-   "Buy_at": 331.9,
-   "Stop": 306.58,
-   "ATR14": 12.66,
-   "Qty": 30
-  },
-  {
-   "Symbol": "PRIVISCL",
-   "plan_date": "2026-12-22",
-   "Buy_at": 4196.0,
-   "Stop": 3992.96,
-   "ATR14": 101.52,
+   "Symbol": "ACUTAAS",
+   "plan_date": "2026-12-23",
+   "Buy_at": 4592.88,
+   "Stop": 4310.44,
+   "ATR14": 141.22,
    "Qty": 2
   },
   {
-   "Symbol": "LTTS",
-   "plan_date": "2026-12-22",
-   "Buy_at": 4780.45,
-   "Stop": 4523.41,
-   "ATR14": 128.52,
+   "Symbol": "GROWW",
+   "plan_date": "2026-12-23",
+   "Buy_at": 247.64,
+   "Stop": 232.52,
+   "ATR14": 7.56,
+   "Qty": 40
+  },
+  {
+   "Symbol": "SAILIFE",
+   "plan_date": "2026-12-23",
+   "Buy_at": 2251.17,
+   "Stop": 2101.91,
+   "ATR14": 74.63,
+   "Qty": 4
+  },
+  {
+   "Symbol": "CPPLUS",
+   "plan_date": "2026-12-23",
+   "Buy_at": 4681.8,
+   "Stop": 4340.92,
+   "ATR14": 170.44,
    "Qty": 2
+  },
+  {
+   "Symbol": "MINDACORP",
+   "plan_date": "2026-12-23",
+   "Buy_at": 835.1,
+   "Stop": 780.62,
+   "ATR14": 27.24,
+   "Qty": 11
   },
   {
    "Symbol": "LAURUSLABS",
-   "plan_date": "2026-12-22",
-   "Buy_at": 2902.9,
-   "Stop": 2724.28,
-   "ATR14": 89.31,
+   "plan_date": "2026-12-23",
+   "Buy_at": 2924.52,
+   "Stop": 2748.76,
+   "ATR14": 87.88,
    "Qty": 3
   },
   {
-   "Symbol": "HAL",
-   "plan_date": "2026-12-22",
-   "Buy_at": 5965.0,
-   "Stop": 5660.16,
-   "ATR14": 152.42,
-   "Qty": 1
-  },
-  {
-   "Symbol": "RUBICON",
-   "plan_date": "2026-12-22",
-   "Buy_at": 2233.6,
-   "Stop": 2077.48,
-   "ATR14": 78.06,
-   "Qty": 4
+   "Symbol": "INOXINDIA",
+   "plan_date": "2026-12-23",
+   "Buy_at": 2783.9,
+   "Stop": 2562.1,
+   "ATR14": 110.9,
+   "Qty": 3
   }
  ],
  "closed": [
@@ -425,6 +425,13 @@
    "open_value": 84045.25,
    "equity": 92959.89,
    "bench_close": 23789.2
+  },
+  {
+   "date": "2026-12-23",
+   "cash": 8914.64,
+   "open_value": 85374.5,
+   "equity": 94289.14,
+   "bench_close": 23878.25
   }
  ]
 }

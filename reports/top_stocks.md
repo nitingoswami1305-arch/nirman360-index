@@ -1,14 +1,14 @@
 # NIRMAN 360 — Top Stocks (v1.4)
 
-**Run:** 22 Dec 2026, 20:29 IST (approx) · **Data as of:** 2026-12-22  
-**Universe:** 501 · **Data mila:** 500 · **Gates pass:** 216 · **P4 valid scored:** 39 · **P4 incomplete excluded:** 1
+**Run:** 23 Dec 2026, 20:33 IST (approx) · **Data as of:** 2026-12-23  
+**Universe:** 501 · **Data mila:** 500 · **Gates pass:** 224 · **P4 valid scored:** 38 · **P4 incomplete excluded:** 2
 
 ## 1. Market Gate
-Nifty 50: close **25,465** · SMA200 **24,013** · 52W high se **-3.3%**  
+Nifty 50: close **25,526** · SMA200 **24,013** · 52W high se **-3.0%**  
 Crash Cap: **OFF**
 
 ## 2. Gate Rejects
-- Trend: 255
+- Trend: 247
 - Liquidity: 16
 - Clean Data: 13
 
@@ -17,81 +17,80 @@ _⚡ Fast Mover = 20d ADR ≥ 4.0% & 3M Return ≥ 20.0% (tie-breaker tag, score
 
 | # | Symbol | Sector | Setup | Tag | Band | Score | ADR% | 3M% | P1 | P2 | P3 | P4 | P5 | Close |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | BSE | Financial Services | Range HH+HL | - | A+ Leader | 95 | 3.0% | 31.2% | 22 | 25 | 15 | 25 | 8 | 4285.90 |
-| 2 | GROWW | Financial Services | Range HH+HL | - | A+ Leader | 93 | 3.1% | 22.8% | 22 | 25 | 13 | 25 | 8 | 235.39 |
-| 3 | ACUTAAS | Basic Materials | Breakout | - | A+ Leader | 92 | 3.1% | 29.2% | 25 | 25 | 13 | 21 | 8 | 4443.50 |
-| 4 | HONASA | Consumer Defensive | Range HH+HL | - | A+ Leader | 91 | 3.9% | 18.7% | 22 | 21 | 15 | 25 | 8 | 569.45 |
-| 5 | ENGINERSIN | Industrials | Range HH+HL | ⚡ Fast Mover | A+ Leader | 90 | 4.0% | 24.7% | 22 | 25 | 15 | 20 | 8 | 327.70 |
-| 6 | PRIVISCL | Basic Materials | Range HH+HL | - | A+ Leader | 89 | 2.3% | 20.9% | 22 | 25 | 15 | 17 | 10 | 4158.80 |
-| 7 | DIVISLAB | Healthcare | Range HH+HL | - | A+ Leader | 89 | 2.5% | 37.9% | 22 | 25 | 11 | 21 | 10 | 12924.00 |
-| 8 | LTTS | Technology | Breakout | - | A+ Leader | 88 | 2.8% | 41.4% | 25 | 25 | 11 | 19 | 8 | 4709.80 |
-| 9 | LAURUSLABS | Healthcare | Breakout | - | A+ Leader | 88 | 3.3% | 46.4% | 25 | 25 | 13 | 19 | 6 | 2860.00 |
-| 10 | MOTILALOFS | Financial Services | Range HH+HL | - | A+ Leader | 88 | 3.2% | 28.7% | 22 | 25 | 11 | 22 | 8 | 1299.70 |
-| 11 | HAL | Industrials | Range HH+HL | - | A+ Leader | 87 | 2.7% | 19.8% | 22 | 25 | 13 | 19 | 8 | 5750.00 |
-| 12 | RUBICON | Healthcare | Range HH+HL | - | A+ Leader | 87 | 4.0% | 19.5% | 22 | 25 | 15 | 19 | 6 | 2092.90 |
-| 13 | SANSERA | Consumer Cyclical | Range HH+HL | - | A+ Leader | 87 | 3.3% | 22.5% | 22 | 25 | 13 | 19 | 8 | 5219.60 |
-| 14 | SAILIFE | Healthcare | Range HH+HL | - | A+ Leader | 87 | 3.3% | 32.3% | 22 | 25 | 11 | 21 | 8 | 2118.10 |
-| 15 | FORCEMOT | Consumer Cyclical | Breakout | - | A+ Leader | 86 | 4.0% | 50.5% | 25 | 25 | 13 | 15 | 8 | 26320.00 |
-| 16 | INOXINDIA | Industrials | Range HH+HL | ⚡ Fast Mover | A+ Leader | 86 | 4.3% | 29.0% | 22 | 25 | 15 | 19 | 5 | 2708.10 |
-| 17 | ANGELONE | Financial Services | Range HH+HL | - | A+ Leader | 86 | 3.8% | 27.1% | 20 | 25 | 11 | 22 | 8 | 378.30 |
-| 18 | AETHER | Basic Materials | Range HH+HL | - | A+ Leader | 85 | 3.9% | 21.9% | 22 | 25 | 13 | 17 | 8 | 1987.00 |
-| 19 | MANKIND | Healthcare | Range HH+HL | - | A+ Leader | 85 | 1.9% | 21.3% | 22 | 25 | 11 | 17 | 10 | 2791.80 |
-| 20 | CPPLUS | Industrials | Range HH+HL | - | A+ Leader | 85 | 3.5% | 25.0% | 18 | 25 | 13 | 21 | 8 | 4194.90 |
-| 21 | STARHEALTH | Financial Services | Range HH+HL | - | A+ Leader | 84 | 3.2% | 16.4% | 22 | 21 | 15 | 18 | 8 | 636.65 |
-| 22 | FSL | Technology | Breakout | - | A+ Leader | 84 | 3.0% | 11.5% | 23 | 21 | 13 | 19 | 8 | 304.90 |
-| 23 | MCX | Financial Services | Range HH+HL | - | A+ Leader | 84 | 3.5% | 22.7% | 20 | 25 | 11 | 20 | 8 | 4000.00 |
-| 24 | COFORGE | Technology | Range HH+HL | - | A+ Leader | 83 | 3.4% | 25.5% | 22 | 25 | 11 | 17 | 8 | 2309.70 |
-| 25 | FLUOROCHEM | Basic Materials | Range HH+HL | - | A+ Leader | 83 | 3.4% | 19.2% | 22 | 25 | 11 | 17 | 8 | 5465.80 |
-| 26 | AUROPHARMA | Healthcare | Range HH+HL | - | A+ Leader | 83 | 2.4% | 13.6% | 22 | 21 | 11 | 19 | 10 | 1962.10 |
-| 27 | GLENMARK | Healthcare | Breakout | - | A+ Leader | 82 | 3.3% | 36.1% | 25 | 25 | 15 | 9 | 8 | 3330.80 |
-| 28 | ANANDRATHI | Financial Services | Range HH+HL | - | A+ Leader | 82 | 1.7% | 11.8% | 22 | 21 | 15 | 14 | 10 | 2487.90 |
-| 29 | ETERNAL | Consumer Cyclical | Range HH+HL | - | A+ Leader | 82 | 2.5% | 21.8% | 22 | 25 | 9 | 16 | 10 | 397.95 |
-| 30 | ASTERDM | Healthcare | Range HH+HL | - | A+ Leader | 81 | 3.6% | 15.9% | 22 | 21 | 15 | 15 | 8 | 874.80 |
-| 31 | BBOX | Technology | Range HH+HL | ⚡ Fast Mover | A+ Leader | 81 | 6.0% | 39.8% | 22 | 25 | 13 | 16 | 5 | 1120.10 |
-| 32 | ITCHOTELS | Consumer Cyclical | Range HH+HL | - | A+ Leader | 81 | 2.9% | 23.7% | 20 | 25 | 11 | 17 | 8 | 196.50 |
-| 33 | SUNPHARMA | Healthcare | Range HH+HL | - | A+ Leader | 80 | 2.2% | 17.0% | 22 | 21 | 15 | 12 | 10 | 2150.00 |
-| 34 | ZYDUSLIFE | Healthcare | Range HH+HL | - | A+ Leader | 80 | 2.7% | 15.0% | 22 | 21 | 15 | 14 | 8 | 1333.80 |
-| 35 | CYIENT | Industrials | Breakout | - | B+ Watchlist | 78 | 3.8% | 40.7% | 25 | 25 | 11 | 9 | 8 | 1494.80 |
-| 36 | DOMS | Industrials | Range HH+HL | - | B+ Watchlist | 78 | 3.9% | 14.6% | 20 | 21 | 15 | 14 | 8 | 2413.70 |
-| 37 | DATAPATTNS | Industrials | Range HH+HL | - | B+ Watchlist | 75 | 4.0% | 16.8% | 22 | 21 | 15 | 9 | 8 | 5270.00 |
-| 38 | RKFORGE | Industrials | Range HH+HL | - | B+ Watchlist | 75 | 3.5% | 22.2% | 22 | 25 | 11 | 9 | 8 | 882.10 |
-| 39 | BIOCON | Healthcare | Range HH+HL | - | B+ Watchlist | 73 | 2.7% | 12.3% | 22 | 21 | 15 | 5 | 10 | 432.20 |
+| 1 | BOSCHLTD | Consumer Cyclical | Breakout | - | A+ Leader | 98 | 3.4% | 37.5% | 25 | 25 | 15 | 25 | 8 | 3270.00 |
+| 2 | BSE | Financial Services | Range HH+HL | - | A+ Leader | 95 | 3.0% | 36.4% | 22 | 25 | 15 | 25 | 8 | 4312.10 |
+| 3 | HONASA | Consumer Defensive | Range HH+HL | - | A+ Leader | 95 | 3.8% | 21.7% | 22 | 25 | 15 | 25 | 8 | 576.35 |
+| 4 | ACUTAAS | Basic Materials | Breakout | - | A+ Leader | 94 | 3.0% | 32.1% | 25 | 25 | 15 | 21 | 8 | 4525.00 |
+| 5 | GROWW | Financial Services | Range HH+HL | - | A+ Leader | 93 | 3.1% | 27.3% | 22 | 25 | 13 | 25 | 8 | 242.68 |
+| 6 | SAILIFE | Healthcare | Breakout | - | A+ Leader | 92 | 3.4% | 37.9% | 25 | 25 | 13 | 21 | 8 | 2217.90 |
+| 7 | CPPLUS | Industrials | Range HH+HL | - | A+ Leader | 89 | 3.6% | 27.3% | 22 | 25 | 13 | 21 | 8 | 4434.00 |
+| 8 | MINDACORP | Consumer Cyclical | Range HH+HL | - | A+ Leader | 89 | 3.3% | 19.8% | 22 | 25 | 11 | 23 | 8 | 814.40 |
+| 9 | LAURUSLABS | Healthcare | Breakout | - | A+ Leader | 88 | 3.2% | 42.9% | 25 | 25 | 13 | 19 | 6 | 2881.30 |
+| 10 | MOTILALOFS | Financial Services | Range HH+HL | - | A+ Leader | 88 | 3.2% | 31.3% | 22 | 25 | 11 | 22 | 8 | 1306.90 |
+| 11 | NAVINFLUOR | Basic Materials | Range HH+HL | - | A+ Leader | 87 | 2.9% | 38.9% | 22 | 25 | 11 | 21 | 8 | 11778.00 |
+| 12 | INOXINDIA | Industrials | Range HH+HL | ⚡ Fast Mover | A+ Leader | 86 | 4.3% | 30.6% | 22 | 25 | 15 | 19 | 5 | 2727.60 |
+| 13 | BANKBARODA | Financial Services | Range HH+HL | - | A+ Leader | 86 | 2.8% | 26.1% | 22 | 25 | 11 | 20 | 8 | 294.70 |
+| 14 | ENGINERSIN | Industrials | Range HH+HL | - | A+ Leader | 86 | 3.9% | 15.3% | 22 | 21 | 15 | 20 | 8 | 324.70 |
+| 15 | KALYANKJIL | Consumer Cyclical | Range HH+HL | - | A+ Leader | 86 | 3.8% | 23.1% | 22 | 25 | 13 | 20 | 6 | 715.90 |
+| 16 | ANGELONE | Financial Services | Range HH+HL | - | A+ Leader | 86 | 3.8% | 28.6% | 20 | 25 | 11 | 22 | 8 | 379.00 |
+| 17 | AETHER | Basic Materials | Range HH+HL | - | A+ Leader | 85 | 3.8% | 22.9% | 22 | 25 | 13 | 17 | 8 | 2014.50 |
+| 18 | PRIVISCL | Basic Materials | Range HH+HL | - | A+ Leader | 85 | 2.2% | 18.0% | 22 | 21 | 15 | 17 | 10 | 4154.40 |
+| 19 | SANSERA | Consumer Cyclical | Range HH+HL | - | A+ Leader | 85 | 3.3% | 24.5% | 22 | 25 | 11 | 19 | 8 | 5347.70 |
+| 20 | DIVISLAB | Healthcare | Range HH+HL | - | A+ Leader | 85 | 2.4% | 36.9% | 22 | 25 | 7 | 21 | 10 | 12887.00 |
+| 21 | COFORGE | Technology | Range HH+HL | - | A+ Leader | 83 | 3.2% | 26.1% | 22 | 25 | 11 | 17 | 8 | 2288.00 |
+| 22 | CRAFTSMAN | Consumer Cyclical | Range HH+HL | - | A+ Leader | 83 | 3.6% | 20.7% | 22 | 25 | 11 | 17 | 8 | 13280.00 |
+| 23 | FLUOROCHEM | Basic Materials | Range HH+HL | - | A+ Leader | 83 | 3.2% | 23.1% | 22 | 25 | 11 | 17 | 8 | 5614.20 |
+| 24 | HAL | Industrials | Range HH+HL | - | A+ Leader | 83 | 2.6% | 18.7% | 22 | 21 | 13 | 19 | 8 | 5727.00 |
+| 25 | POLYMED | Healthcare | Breakout | - | A+ Leader | 82 | 3.9% | 17.3% | 25 | 21 | 15 | 13 | 8 | 2001.30 |
+| 26 | ZYDUSLIFE | Healthcare | Range HH+HL | - | A+ Leader | 82 | 2.7% | 14.7% | 22 | 21 | 15 | 14 | 10 | 1331.50 |
+| 27 | ETERNAL | Consumer Cyclical | Range HH+HL | - | A+ Leader | 82 | 2.6% | 22.2% | 22 | 25 | 9 | 16 | 10 | 410.50 |
+| 28 | FORCEMOT | Consumer Cyclical | Range HH+HL | ⚡ Fast Mover | A+ Leader | 81 | 4.0% | 52.8% | 22 | 25 | 11 | 15 | 8 | 26720.00 |
+| 29 | BBOX | Technology | Range HH+HL | ⚡ Fast Mover | A+ Leader | 81 | 6.0% | 30.3% | 22 | 25 | 13 | 16 | 5 | 1083.60 |
+| 30 | ITCHOTELS | Consumer Cyclical | Range HH+HL | - | A+ Leader | 81 | 2.8% | 26.7% | 20 | 25 | 11 | 17 | 8 | 197.52 |
+| 31 | SUNPHARMA | Healthcare | Range HH+HL | - | A+ Leader | 80 | 2.2% | 15.3% | 22 | 21 | 15 | 12 | 10 | 2154.00 |
+| 32 | GLENMARK | Healthcare | Range HH+HL | - | B+ Watchlist | 79 | 3.2% | 35.9% | 22 | 25 | 15 | 9 | 8 | 3329.30 |
+| 33 | ANANDRATHI | Financial Services | Range | - | B+ Watchlist | 79 | 1.7% | 13.4% | 19 | 21 | 15 | 14 | 10 | 2502.00 |
+| 34 | ASTERDM | Healthcare | Range HH+HL | - | B+ Watchlist | 79 | 3.5% | 13.6% | 22 | 21 | 13 | 15 | 8 | 859.80 |
+| 35 | CYIENT | Industrials | Breakout | - | B+ Watchlist | 78 | 3.8% | 45.1% | 25 | 25 | 11 | 9 | 8 | 1523.10 |
+| 36 | RKFORGE | Industrials | Range HH+HL | - | B+ Watchlist | 75 | 3.5% | 24.3% | 22 | 25 | 11 | 9 | 8 | 888.30 |
+| 37 | CIPLA | Healthcare | Range HH+HL | - | B+ Watchlist | 73 | 2.3% | 12.9% | 22 | 21 | 13 | 7 | 10 | 1564.50 |
+| 38 | COHANCE | Healthcare | Breakout | ⚡ Fast Mover | B+ Watchlist | 70 | 5.0% | 30.4% | 25 | 25 | 11 | 6 | 3 | 600.20 |
 
 ## 4. Auto Trade Plan — Budget-Capped (₹1,00,000 max · 1% risk · 10% stock cap · max 2/sector)
 **Buy at:** Breakout = close +1.5% · Range = 20-din high (breakout trigger). **Stop-loss** = Buy at − 2×ATR14 (backtest wala rule). Buy at se 1% se zyada upar khule to skip karo.
 
 | # | Symbol | Sector | Setup | Tag | Score | Buy at (₹) | Stop-Loss (₹) | Risk % | Qty | Alloc (₹) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | BSE | Financial Services | Range HH+HL | - | 95 | 4386.90 | 4126.52 | 5.94% | 2 | ₹8,774 |
-| 2 | GROWW | Financial Services | Range HH+HL | - | 93 | 247.64 | 232.66 | 6.05% | 40 | ₹9,906 |
-| 3 | ACUTAAS | Basic Materials | Breakout | - | 92 | 4510.15 | 4225.13 | 6.32% | 2 | ₹9,020 |
-| 4 | HONASA | Consumer Defensive | Range HH+HL | - | 91 | 581.30 | 538.66 | 7.34% | 17 | ₹9,882 |
-| 5 | ENGINERSIN | Industrials | Range HH+HL | ⚡ Fast Mover | 90 | 331.90 | 306.58 | 7.63% | 30 | ₹9,957 |
-| 6 | PRIVISCL | Basic Materials | Range HH+HL | - | 89 | 4196.00 | 3992.96 | 4.84% | 2 | ₹8,392 |
-| 7 | LTTS | Technology | Breakout | - | 88 | 4780.45 | 4523.41 | 5.38% | 2 | ₹9,561 |
-| 8 | LAURUSLABS | Healthcare | Breakout | - | 88 | 2902.90 | 2724.28 | 6.15% | 3 | ₹8,709 |
-| 9 | HAL | Industrials | Range HH+HL | - | 87 | 5965.00 | 5660.16 | 5.11% | 1 | ₹5,965 |
-| 10 | RUBICON | Healthcare | Range HH+HL | - | 87 | 2233.60 | 2077.48 | 6.99% | 4 | ₹8,934 |
+| 1 | BOSCHLTD | Consumer Cyclical | Breakout | - | 98 | 3319.05 | 3101.01 | 6.57% | 3 | ₹9,957 |
+| 2 | BSE | Financial Services | Range HH+HL | - | 95 | 4386.90 | 4134.14 | 5.76% | 2 | ₹8,774 |
+| 3 | HONASA | Consumer Defensive | Range HH+HL | - | 95 | 581.30 | 538.82 | 7.31% | 17 | ₹9,882 |
+| 4 | ACUTAAS | Basic Materials | Breakout | - | 94 | 4592.88 | 4310.44 | 6.15% | 2 | ₹9,186 |
+| 5 | GROWW | Financial Services | Range HH+HL | - | 93 | 247.64 | 232.52 | 6.11% | 40 | ₹9,906 |
+| 6 | SAILIFE | Healthcare | Breakout | - | 92 | 2251.17 | 2101.91 | 6.63% | 4 | ₹9,005 |
+| 7 | CPPLUS | Industrials | Range HH+HL | - | 89 | 4681.80 | 4340.92 | 7.28% | 2 | ₹9,364 |
+| 8 | MINDACORP | Consumer Cyclical | Range HH+HL | - | 89 | 835.10 | 780.62 | 6.52% | 11 | ₹9,186 |
+| 9 | LAURUSLABS | Healthcare | Breakout | - | 88 | 2924.52 | 2748.76 | 6.01% | 3 | ₹8,774 |
+| 10 | INOXINDIA | Industrials | Range HH+HL | ⚡ Fast Mover | 86 | 2783.90 | 2562.10 | 7.97% | 3 | ₹8,352 |
 
-**Total Allocated:** ₹89,100 / ₹100,000 (89.1%) · **Cash Buffer:** ₹10,900
-**Plan se bahar (reason):** DIVISLAB — ₹13,039 par 10% cap (₹10,000) me 1 share nahi; MOTILALOFS — sector cap (Financial Services)
+**Total Allocated:** ₹92,384 / ₹100,000 (92.4%) · **Cash Buffer:** ₹7,616
+**Plan se bahar (reason):** MOTILALOFS — sector cap (Financial Services); NAVINFLUOR — ₹12,090 par 10% cap (₹10,000) me 1 share nahi
 
 ## 5. 30-Second Manual Check (Trade Plan stocks)
+- [ ] **BOSCHLTD** (Consumer Cyclical): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/BOSCHLTD/)
 - [ ] **BSE** (Financial Services): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/BSE/)
-- [ ] **GROWW** (Financial Services): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/GROWW/)
-- [ ] **ACUTAAS** (Basic Materials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/ACUTAAS/)
 - [ ] **HONASA** (Consumer Defensive): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/HONASA/)
-- [ ] **ENGINERSIN** (Industrials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/ENGINERSIN/)
-- [ ] **PRIVISCL** (Basic Materials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/PRIVISCL/)
-- [ ] **LTTS** (Technology): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/LTTS/)
+- [ ] **ACUTAAS** (Basic Materials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/ACUTAAS/)
+- [ ] **GROWW** (Financial Services): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/GROWW/)
+- [ ] **SAILIFE** (Healthcare): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/SAILIFE/)
+- [ ] **CPPLUS** (Industrials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/CPPLUS/)
+- [ ] **MINDACORP** (Consumer Cyclical): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/MINDACORP/)
 - [ ] **LAURUSLABS** (Healthcare): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/LAURUSLABS/)
-- [ ] **HAL** (Industrials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/HAL/)
-- [ ] **RUBICON** (Healthcare): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/RUBICON/)
+- [ ] **INOXINDIA** (Industrials): ASM/GSM (NSE) · Promoter pledge ≤25% · Results date · [Screener](https://www.screener.in/company/INOXINDIA/)
 
 ## 6. Data Quality
 - Data missing (NO_DATA): 1 — BAGMANE
 - Calc errors: 0
-- P4 incomplete excluded (≥2 missing fields): 1 — ATHERENERG (2 missing)
+- P4 incomplete excluded (≥2 missing fields): 2 — ATHERENERG (2 missing); PPLPHARMA (2 missing)
 - P4 partial (1 missing field = 0 marks): 2 — FORCEMOT (debtToEquity); RKFORGE (earningsGrowth)
 
 _Rules-based screen hai, investment advice nahi. Entry se pehle apna risk khud dekho._
