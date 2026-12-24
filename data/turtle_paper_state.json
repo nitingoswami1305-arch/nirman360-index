@@ -1,6 +1,6 @@
 {
   "start_date": "2026-12-10",
-  "last_bar": "2026-12-23",
+  "last_bar": "2026-12-24",
   "cash": 10837.850940551769,
   "positions": {
     "CUPID": {
@@ -8,16 +8,16 @@
       "entry_px": 469.0,
       "entry_cost": 19747.245,
       "qty": 42,
-      "stop": 358.15,
-      "last_close": 408.25
+      "stop": 366.0,
+      "last_close": 405.3500061035156
     },
     "SAILIFE": {
       "entry_date": "2026-12-11",
       "entry_px": 2020.0,
       "entry_cost": 18225.45,
       "qty": 9,
-      "stop": 1775.0,
-      "last_close": 2217.89990234375
+      "stop": 1783.0,
+      "last_close": 2250.60009765625
     },
     "CRAFTSMAN": {
       "entry_date": "2026-12-11",
@@ -25,7 +25,7 @@
       "entry_cost": 12633.505,
       "qty": 1,
       "stop": 11360.0,
-      "last_close": 13280.0
+      "last_close": 13258.0
     },
     "ETERNAL": {
       "entry_date": "2026-12-11",
@@ -33,7 +33,7 @@
       "entry_cost": 19796.3675,
       "qty": 49,
       "stop": 360.8,
-      "last_close": 410.5
+      "last_close": 407.1499938964844
     },
     "NH": {
       "entry_date": "2026-12-11",
@@ -41,65 +41,30 @@
       "entry_cost": 18759.58155944824,
       "qty": 9,
       "stop": 1847.0,
-      "last_close": 1986.800048828125
+      "last_close": 1967.199951171875
     }
   },
   "pending_buys": [
     {
       "Symbol": "LAURUSLABS",
-      "plan_date": "2026-12-23",
-      "SignalClose": 2881.3,
+      "plan_date": "2026-12-24",
+      "SignalClose": 2916.0,
       "Low20_Stop": 2431.0,
       "Qty": 6
     },
     {
-      "Symbol": "ACUTAAS",
-      "plan_date": "2026-12-23",
-      "SignalClose": 4525.0,
-      "Low20_Stop": 3980.0,
-      "Qty": 4
+      "Symbol": "BELRISE",
+      "plan_date": "2026-12-24",
+      "SignalClose": 294.64,
+      "Low20_Stop": 231.5,
+      "Qty": 67
     },
     {
-      "Symbol": "BOSCHLTD",
-      "plan_date": "2026-12-23",
-      "SignalClose": 3270.0,
-      "Low20_Stop": 2430.5,
-      "Qty": 6
-    },
-    {
-      "Symbol": "AEGISLOG",
-      "plan_date": "2026-12-23",
-      "SignalClose": 1574.1,
-      "Low20_Stop": 1175.2,
-      "Qty": 12
-    },
-    {
-      "Symbol": "CYIENT",
-      "plan_date": "2026-12-23",
-      "SignalClose": 1523.1,
-      "Low20_Stop": 1135.2,
-      "Qty": 13
-    },
-    {
-      "Symbol": "COHANCE",
-      "plan_date": "2026-12-23",
-      "SignalClose": 600.2,
-      "Low20_Stop": 482.0,
-      "Qty": 33
-    },
-    {
-      "Symbol": "POLYMED",
-      "plan_date": "2026-12-23",
-      "SignalClose": 2001.3,
-      "Low20_Stop": 1525.1,
-      "Qty": 9
-    },
-    {
-      "Symbol": "SJVN",
-      "plan_date": "2026-12-23",
-      "SignalClose": 67.63,
-      "Low20_Stop": 51.67,
-      "Qty": 295
+      "Symbol": "JUBLINGREA",
+      "plan_date": "2026-12-24",
+      "SignalClose": 662.4,
+      "Low20_Stop": 556.25,
+      "Qty": 30
     }
   ],
   "pending_sells": [],
@@ -174,6 +139,13 @@
       "open_value": 88383.3,
       "equity": 99221.15,
       "bench_close": 23878.25
+    },
+    {
+      "date": "2026-12-24",
+      "cash": 10837.85,
+      "open_value": 88193.25,
+      "equity": 99031.1,
+      "bench_close": 23664.05
     }
   ]
 }
