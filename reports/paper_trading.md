@@ -1,15 +1,15 @@
 # NIRMAN 360 — Paper Trading (forward test)
 
-**Start:** 2026-12-04 · **Last bar:** 2026-12-23 · **Paper capital:** ₹100,000 (no real money)
+**Start:** 2026-12-04 · **Last bar:** 2026-12-24 · **Paper capital:** ₹100,000 (no real money)
 
 > ⚠️ Sample chhota hai (13 closed trades). Ye ek rough idea hai, koi faisla isse mat lo. Lagbhag 30+ trades ke baad hi pattern dekhna shuru karo.
 
 ## 1. Summary
 | Metric | Value |
 |---|---|
-| Equity now | ₹94,289 |
-| Return since start | -5.71% |
-| Nifty 500 (same period) | -0.78% |
+| Equity now | ₹94,730 |
+| Return since start | -5.27% |
+| Nifty 500 (same period) | -1.67% |
 | Max drawdown (paper equity) | -7.22% |
 | Closed trades | 13 |
 | Win rate | 0.0% |
@@ -20,30 +20,30 @@
 ## 2. Open positions
 | Symbol | Entry date | Entry ₹ | Qty | Stop ₹ | Last close ₹ | Unrealised |
 |---|---|---|---|---|---|---|
-| ACUTAAS | 2026-12-07 | 4265.40 | 2 | 4242.56 | 4525.00 | +6.09% |
-| BELRISE | 2026-12-22 | 283.87 | 35 | 265.25 | 284.75 | +0.31% |
-| BSE | 2026-12-21 | 4381.86 | 2 | 4129.11 | 4312.10 | -1.59% |
-| ENGINERSIN | 2026-12-22 | 330.53 | 30 | 306.08 | 324.70 | -1.76% |
-| FLUOROCHEM | 2026-12-11 | 5679.00 | 1 | 5334.41 | 5614.20 | -1.14% |
-| HONASA | 2026-12-18 | 561.00 | 17 | 533.87 | 576.35 | +2.74% |
-| MINDACORP | 2026-12-15 | 792.31 | 12 | 774.91 | 814.40 | +2.79% |
-| RUBICON | 2026-12-17 | 2162.76 | 4 | 2042.39 | 2147.20 | -0.72% |
-| SAILIFE | 2026-12-08 | 2012.03 | 4 | 2068.64 | 2217.90 | +10.23% |
-| SANSERA | 2026-12-09 | 5265.62 | 1 | 5057.58 | 5347.70 | +1.56% |
+| ACUTAAS | 2026-12-07 | 4265.40 | 2 | 4263.85 | 4540.00 | +6.44% |
+| BELRISE | 2026-12-22 | 283.87 | 35 | 273.13 | 294.64 | +3.79% |
+| BSE | 2026-12-21 | 4381.86 | 2 | 4132.20 | 4251.00 | -2.99% |
+| ENGINERSIN | 2026-12-22 | 330.53 | 30 | 307.84 | 333.65 | +0.94% |
+| FLUOROCHEM | 2026-12-11 | 5679.00 | 1 | 5334.41 | 5549.20 | -2.29% |
+| HONASA | 2026-12-18 | 561.00 | 17 | 535.43 | 575.35 | +2.56% |
+| MINDACORP | 2026-12-15 | 792.31 | 12 | 774.91 | 815.90 | +2.98% |
+| RUBICON | 2026-12-17 | 2162.76 | 4 | 2042.39 | 2098.70 | -2.96% |
+| SAILIFE | 2026-12-08 | 2012.03 | 4 | 2104.14 | 2250.60 | +11.86% |
+| SANSERA | 2026-12-09 | 5265.62 | 1 | 5062.70 | 5393.20 | +2.42% |
 
 ## 3. Orders for next session
 | Symbol | Buy at ₹ | Stop (plan) ₹ | Qty |
 |---|---|---|---|
-| BOSCHLTD | 3319.05 | 3101.01 | 3 |
-| BSE | 4386.90 | 4134.14 | 2 |
-| HONASA | 581.30 | 538.82 | 17 |
-| ACUTAAS | 4592.88 | 4310.44 | 2 |
-| GROWW | 247.64 | 232.52 | 40 |
-| SAILIFE | 2251.17 | 2101.91 | 4 |
-| CPPLUS | 4681.80 | 4340.92 | 2 |
-| MINDACORP | 835.10 | 780.62 | 11 |
-| LAURUSLABS | 2924.52 | 2748.76 | 3 |
-| INOXINDIA | 2783.90 | 2562.10 | 3 |
+| HONASA | 584.20 | 543.28 | 17 |
+| ACUTAAS | 4568.00 | 4291.84 | 2 |
+| GROWW | 247.64 | 232.98 | 40 |
+| SAILIFE | 2284.36 | 2137.90 | 4 |
+| MINDACORP | 835.10 | 780.36 | 11 |
+| BELRISE | 299.06 | 277.54 | 33 |
+| MOTILALOFS | 1330.00 | 1248.44 | 7 |
+| AETHER | 2105.00 | 1956.48 | 4 |
+| ENGINERSIN | 334.45 | 308.63 | 29 |
+| CPPLUS | 4681.80 | 4349.14 | 2 |
 _Gap-up 1% se zyada ho to order skip hoga._
 
 ## 4. Last 10 closed trades
