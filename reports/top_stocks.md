@@ -1,7 +1,9 @@
 # NIRMAN 360 — Top Stocks (v1.4)
 
-**Run:** 24 Dec 2026, 20:29 IST (approx) · **Data as of:** 2026-12-24  
+**Run:** 25 Dec 2026, 20:25 IST (approx) · **Data as of:** 2026-12-24  
 **Universe:** 501 · **Data mila:** 500 · **Gates pass:** 207 · **P4 valid scored:** 38 · **P4 incomplete excluded:** 2
+
+> ⚠️ CHECK: last bar 2026-12-24, aaj 2026-12-25. Market holiday ya stale data ho sakta hai.
 
 ## 1. Market Gate
 Nifty 50: close **25,280** · SMA200 **24,017** · 52W high se **-4.0%**  
