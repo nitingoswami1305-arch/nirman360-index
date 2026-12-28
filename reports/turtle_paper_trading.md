@@ -1,14 +1,14 @@
 # NIRMAN 360 — Turtle v2 Paper Trading (S14 Champion: 50D High / 20D Low)
-Start: 2026-12-10 · Last bar: 2026-12-24 · Paper capital: ₹1,00,000 (no real money)
+Start: 2026-12-10 · Last bar: 2026-12-28 · Paper capital: ₹1,00,000 (no real money)
 
 ⚠️ Sample chhota hai (0 closed trades). Ye ek live forward test hai (alag ₹1,00,000 virtual capital). Kam se kam 20+ trades ke baad real pattern dekhna.
 
 ## 1. Summary
 | Metric | Value |
 |---|---|
-| Equity now | **₹99,031** |
-| Return since start | **-0.97%** |
-| Nifty 500 (same period) | -1.86% |
+| Equity now | **₹97,431** |
+| Return since start | **-2.57%** |
+| Nifty 500 (same period) | -1.55% |
 | Max drawdown (paper equity) | -3.78% |
 | Closed trades | 0 |
 | Win rate | — |
@@ -19,18 +19,16 @@ Start: 2026-12-10 · Last bar: 2026-12-24 · Paper capital: ₹1,00,000 (no real
 ## 2. Open positions
 | Symbol | Entry date | Entry ₹ | Qty | 20D Low Stop ₹ | Last close ₹ | Unrealised | Status |
 |---|---|---:|---:|---:|---:|---:|---|
-| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11360.00 | 13258.00 | +5.21% | HOLD |
-| CUPID | 2026-12-11 | 469.00 | 42 | 366.00 | 405.35 | -13.57% | HOLD |
-| ETERNAL | 2026-12-11 | 403.00 | 49 | 360.80 | 407.15 | +1.03% | HOLD |
-| NH | 2026-12-11 | 2079.20 | 9 | 1847.00 | 1967.20 | -5.39% | HOLD |
-| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1783.00 | 2250.60 | +11.42% | HOLD |
+| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11741.00 | 13375.00 | +6.13% | HOLD |
+| CUPID | 2026-12-11 | 469.00 | 42 | 370.25 | 373.65 | -20.33% | HOLD |
+| ETERNAL | 2026-12-11 | 403.00 | 49 | 360.80 | 412.15 | +2.27% | HOLD |
+| NH | 2026-12-11 | 2079.20 | 9 | 1847.00 | 1929.70 | -7.19% | HOLD |
+| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1791.10 | 2218.00 | +9.80% | HOLD |
 
 ## 3. Queued entries for next session (Max 5 Total Positions)
 | Symbol | Signal Close ₹ | 20D Low Stop ₹ | Qty (20%) |
 |---|---:|---:|---:|
-| LAURUSLABS | 2916.00 | 2431.00 | 6 |
-| BELRISE | 294.64 | 231.50 | 67 |
-| JUBLINGREA | 662.40 | 556.25 | 30 |
+| STARHEALTH | 648.70 | 559.70 | 30 |
 _Next open par fill hoga (agar open signal close se 2% se zyada gap-up na ho)._
 
 ## 4. Last 10 closed trades

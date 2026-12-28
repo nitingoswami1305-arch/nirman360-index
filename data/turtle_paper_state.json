@@ -1,6 +1,6 @@
 {
   "start_date": "2026-12-10",
-  "last_bar": "2026-12-24",
+  "last_bar": "2026-12-28",
   "cash": 10837.850940551769,
   "positions": {
     "CUPID": {
@@ -8,24 +8,24 @@
       "entry_px": 469.0,
       "entry_cost": 19747.245,
       "qty": 42,
-      "stop": 366.0,
-      "last_close": 405.3500061035156
+      "stop": 370.25,
+      "last_close": 373.6499938964844
     },
     "SAILIFE": {
       "entry_date": "2026-12-11",
       "entry_px": 2020.0,
       "entry_cost": 18225.45,
       "qty": 9,
-      "stop": 1783.0,
-      "last_close": 2250.60009765625
+      "stop": 1791.1,
+      "last_close": 2218.0
     },
     "CRAFTSMAN": {
       "entry_date": "2026-12-11",
       "entry_px": 12602.0,
       "entry_cost": 12633.505,
       "qty": 1,
-      "stop": 11360.0,
-      "last_close": 13258.0
+      "stop": 11741.0,
+      "last_close": 13375.0
     },
     "ETERNAL": {
       "entry_date": "2026-12-11",
@@ -33,7 +33,7 @@
       "entry_cost": 19796.3675,
       "qty": 49,
       "stop": 360.8,
-      "last_close": 407.1499938964844
+      "last_close": 412.1499938964844
     },
     "NH": {
       "entry_date": "2026-12-11",
@@ -41,29 +41,15 @@
       "entry_cost": 18759.58155944824,
       "qty": 9,
       "stop": 1847.0,
-      "last_close": 1967.199951171875
+      "last_close": 1929.699951171875
     }
   },
   "pending_buys": [
     {
-      "Symbol": "LAURUSLABS",
-      "plan_date": "2026-12-24",
-      "SignalClose": 2916.0,
-      "Low20_Stop": 2431.0,
-      "Qty": 6
-    },
-    {
-      "Symbol": "BELRISE",
-      "plan_date": "2026-12-24",
-      "SignalClose": 294.64,
-      "Low20_Stop": 231.5,
-      "Qty": 67
-    },
-    {
-      "Symbol": "JUBLINGREA",
-      "plan_date": "2026-12-24",
-      "SignalClose": 662.4,
-      "Low20_Stop": 556.25,
+      "Symbol": "STARHEALTH",
+      "plan_date": "2026-12-28",
+      "SignalClose": 648.7,
+      "Low20_Stop": 559.7,
       "Qty": 30
     }
   ],
@@ -146,6 +132,13 @@
       "open_value": 88193.25,
       "equity": 99031.1,
       "bench_close": 23664.05
+    },
+    {
+      "date": "2026-12-28",
+      "cash": 10837.85,
+      "open_value": 86592.95,
+      "equity": 97430.8,
+      "bench_close": 23737.3
     }
   ]
 }
