@@ -32,19 +32,7 @@
 | SONACOMS | 2026-12-30 | 1013.40 | 9 | 982.07 | 1034.00 | +2.03% |
 
 ## 3. Orders for next session
-| Symbol | Buy at ₹ | Stop (plan) ₹ | Qty |
-|---|---|---|---|
-| CPPLUS | 4791.31 | 4432.69 | 2 |
-| GROWW | 257.69 | 242.27 | 38 |
-| HONASA | 584.20 | 544.92 | 17 |
-| AETHER | 2182.25 | 2028.25 | 4 |
-| SONACOMS | 1049.51 | 997.57 | 9 |
-| MINDACORP | 839.80 | 786.28 | 11 |
-| MOTILALOFS | 1330.00 | 1249.10 | 7 |
-| IOC | 146.64 | 141.36 | 68 |
-| AEGISLOG | 1642.88 | 1516.40 | 6 |
-| COFORGE | 2353.00 | 2210.76 | 4 |
-_Gap-up 1% se zyada ho to order skip hoga._
+_Koi order nahi (Crash Cap ON, ya plan stale)._
 
 ## 4. Last 10 closed trades
 | Symbol | Entry | Entry ₹ | Exit | Exit ₹ | Qty | P&L ₹ | Return | Days | Reason |
