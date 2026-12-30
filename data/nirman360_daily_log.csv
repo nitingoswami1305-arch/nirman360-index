@@ -15,3 +15,4 @@ date_ist,trade_date,rule_version,status,raw,smoothed,final,band,exposure,caps,wa
 24-Dec-2026 20:18 IST,2026-12-24,v4.0,INCOMPLETE,46,,,,,Breadth Cap (64),Defensive-led,8,4,4,10,,,,4,,0
 28-Dec-2026 20:22 IST,2026-12-28,v4.0,INCOMPLETE,46,,,,,Breadth Cap (64),None,8,3,6,9,,,,4,,0
 29-Dec-2026 20:17 IST,2026-12-29,v4.0,INCOMPLETE,52,,,,,Breadth Cap (64),None,8,3,6,9,,,,3,,5
+31-Dec-2026 02:08 IST,2026-12-31,v4.0,INCOMPLETE,47,,,,,Breadth Cap (64),None,8,4,6,9,,,,4,,0
