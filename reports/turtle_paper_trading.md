@@ -1,15 +1,15 @@
 # NIRMAN 360 — Turtle v2 Paper Trading (S14 Champion: 50D High / 20D Low)
-Start: 2026-12-10 · Last bar: 2026-12-29 · Paper capital: ₹1,00,000 (no real money)
+Start: 2026-12-10 · Last bar: 2026-12-30 · Paper capital: ₹1,00,000 (no real money)
 
 ⚠️ Sample chhota hai (0 closed trades). Ye ek live forward test hai (alag ₹1,00,000 virtual capital). Kam se kam 20+ trades ke baad real pattern dekhna.
 
 ## 1. Summary
 | Metric | Value |
 |---|---|
-| Equity now | **₹98,045** |
-| Return since start | **-1.96%** |
-| Nifty 500 (same period) | -1.89% |
-| Max drawdown (paper equity) | -3.78% |
+| Equity now | **₹94,856** |
+| Return since start | **-5.14%** |
+| Nifty 500 (same period) | -2.77% |
+| Max drawdown (paper equity) | -6.11% |
 | Closed trades | 0 |
 | Win rate | — |
 | Avg win / avg loss | — / — |
@@ -19,18 +19,25 @@ Start: 2026-12-10 · Last bar: 2026-12-29 · Paper capital: ₹1,00,000 (no real
 ## 2. Open positions
 | Symbol | Entry date | Entry ₹ | Qty | 20D Low Stop ₹ | Last close ₹ | Unrealised | Status |
 |---|---|---:|---:|---:|---:|---:|---|
-| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 11992.00 | 13641.00 | +8.24% | HOLD |
-| CUPID | 2026-12-11 | 469.00 | 42 | 371.00 | 379.30 | -19.13% | HOLD |
-| ETERNAL | 2026-12-11 | 403.00 | 49 | 363.25 | 412.35 | +2.32% | HOLD |
-| NH | 2026-12-11 | 2079.20 | 9 | 1847.00 | 1918.90 | -7.71% | HOLD |
-| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1810.30 | 2240.00 | +10.89% | HOLD |
+| CRAFTSMAN | 2026-12-11 | 12602.00 | 1 | 12000.00 | 14193.00 | +12.62% | HOLD |
+| CUPID | 2026-12-11 | 469.00 | 42 | 371.00 | 292.05 | -37.73% | EXIT NEXT OPEN |
+| ETERNAL | 2026-12-11 | 403.00 | 49 | 367.65 | 413.50 | +2.61% | HOLD |
+| NH | 2026-12-11 | 2079.20 | 9 | 1847.00 | 1914.20 | -7.94% | HOLD |
+| SAILIFE | 2026-12-11 | 2020.00 | 9 | 1827.00 | 2230.00 | +10.40% | HOLD |
 
 ## 3. Queued entries for next session (Max 5 Total Positions)
 | Symbol | Signal Close ₹ | 20D Low Stop ₹ | Qty (20%) |
 |---|---:|---:|---:|
-| DIVISLAB | 13253.00 | 11847.00 | 1 |
-| ENDURANCE | 3070.60 | 2487.00 | 6 |
-| TIMKEN | 3297.40 | 2936.60 | 6 |
+| DIVISLAB | 13290.00 | 12076.00 | 1 |
+| SANSERA | 5511.50 | 4903.60 | 3 |
+| SONACOMS | 1034.00 | 930.05 | 19 |
+| CPPLUS | 4720.50 | 4123.00 | 4 |
+| AETHER | 2150.00 | 1818.80 | 9 |
+| GLENMARK | 3412.50 | 2885.60 | 5 |
+| AEGISLOG | 1618.60 | 1272.90 | 12 |
+| SUNPHARMA | 2206.20 | 1872.40 | 9 |
+| GROWW | 253.88 | 224.65 | 78 |
+| BIOCON | 448.40 | 362.05 | 44 |
 _Next open par fill hoga (agar open signal close se 2% se zyada gap-up na ho)._
 
 ## 4. Last 10 closed trades
