@@ -94,7 +94,88 @@
    "last_close": 1034.0
   }
  },
- "pending": [],
+ "pending": [
+  {
+   "Symbol": "CPPLUS",
+   "plan_date": "2026-12-30",
+   "Buy_at": 4791.31,
+   "Stop": 4432.69,
+   "ATR14": 179.31,
+   "Qty": 2
+  },
+  {
+   "Symbol": "GROWW",
+   "plan_date": "2026-12-30",
+   "Buy_at": 257.69,
+   "Stop": 242.27,
+   "ATR14": 7.71,
+   "Qty": 38
+  },
+  {
+   "Symbol": "HONASA",
+   "plan_date": "2026-12-30",
+   "Buy_at": 584.2,
+   "Stop": 544.92,
+   "ATR14": 19.64,
+   "Qty": 17
+  },
+  {
+   "Symbol": "AETHER",
+   "plan_date": "2026-12-30",
+   "Buy_at": 2182.25,
+   "Stop": 2028.25,
+   "ATR14": 77.0,
+   "Qty": 4
+  },
+  {
+   "Symbol": "SONACOMS",
+   "plan_date": "2026-12-30",
+   "Buy_at": 1049.51,
+   "Stop": 997.57,
+   "ATR14": 25.97,
+   "Qty": 9
+  },
+  {
+   "Symbol": "MINDACORP",
+   "plan_date": "2026-12-30",
+   "Buy_at": 839.8,
+   "Stop": 786.28,
+   "ATR14": 26.76,
+   "Qty": 11
+  },
+  {
+   "Symbol": "MOTILALOFS",
+   "plan_date": "2026-12-30",
+   "Buy_at": 1330.0,
+   "Stop": 1249.1,
+   "ATR14": 40.45,
+   "Qty": 7
+  },
+  {
+   "Symbol": "IOC",
+   "plan_date": "2026-12-30",
+   "Buy_at": 146.64,
+   "Stop": 141.36,
+   "ATR14": 2.64,
+   "Qty": 68
+  },
+  {
+   "Symbol": "COFORGE",
+   "plan_date": "2026-12-30",
+   "Buy_at": 2353.0,
+   "Stop": 2210.76,
+   "ATR14": 71.12,
+   "Qty": 4
+  },
+  {
+   "Symbol": "ACUTAAS",
+   "plan_date": "2026-12-30",
+   "Buy_at": 4568.0,
+   "Stop": 4262.72,
+   "ATR14": 152.64,
+   "Qty": 2
+  }
+ ],
  "closed": [
   {
    "Symbol": "GESHIP",
