@@ -1,23 +1,15 @@
 {
   "start_date": "2026-12-10",
-  "last_bar": "2026-12-30",
-  "cash": 10837.850940551769,
+  "last_bar": "2026-12-31",
+  "cash": 9803.10344055177,
   "positions": {
-    "CUPID": {
-      "entry_date": "2026-12-11",
-      "entry_px": 469.0,
-      "entry_cost": 19747.245,
-      "qty": 42,
-      "stop": 371.0,
-      "last_close": 292.04998779296875
-    },
     "SAILIFE": {
       "entry_date": "2026-12-11",
       "entry_px": 2020.0,
       "entry_cost": 18225.45,
       "qty": 9,
-      "stop": 1827.0,
-      "last_close": 2230.0
+      "stop": 1835.0,
+      "last_close": 2186.300048828125
     },
     "CRAFTSMAN": {
       "entry_date": "2026-12-11",
@@ -25,7 +17,7 @@
       "entry_cost": 12633.505,
       "qty": 1,
       "stop": 12000.0,
-      "last_close": 14193.0
+      "last_close": 14001.0
     },
     "ETERNAL": {
       "entry_date": "2026-12-11",
@@ -33,7 +25,7 @@
       "entry_cost": 19796.3675,
       "qty": 49,
       "stop": 367.65,
-      "last_close": 413.5
+      "last_close": 417.0
     },
     "NH": {
       "entry_date": "2026-12-11",
@@ -41,92 +33,62 @@
       "entry_cost": 18759.58155944824,
       "qty": 9,
       "stop": 1847.0,
-      "last_close": 1914.199951171875
+      "last_close": 2003.5999755859375
+    },
+    "DIVISLAB": {
+      "entry_date": "2026-12-31",
+      "entry_px": 13235.0,
+      "entry_cost": 13268.0875,
+      "qty": 1,
+      "stop": 12076.0,
+      "last_close": 13080.0
     }
   },
   "pending_buys": [
     {
-      "Symbol": "DIVISLAB",
-      "plan_date": "2026-12-30",
-      "SignalClose": 13290.0,
-      "Low20_Stop": 12076.0,
-      "Qty": 1
-    },
-    {
-      "Symbol": "SANSERA",
-      "plan_date": "2026-12-30",
-      "SignalClose": 5511.5,
-      "Low20_Stop": 4903.6,
-      "Qty": 3
-    },
-    {
-      "Symbol": "SONACOMS",
-      "plan_date": "2026-12-30",
-      "SignalClose": 1034.0,
-      "Low20_Stop": 930.05,
-      "Qty": 19
-    },
-    {
-      "Symbol": "CPPLUS",
-      "plan_date": "2026-12-30",
-      "SignalClose": 4720.5,
-      "Low20_Stop": 4123.0,
-      "Qty": 4
-    },
-    {
-      "Symbol": "AETHER",
-      "plan_date": "2026-12-30",
-      "SignalClose": 2150.0,
-      "Low20_Stop": 1818.8,
-      "Qty": 9
-    },
-    {
-      "Symbol": "GLENMARK",
-      "plan_date": "2026-12-30",
-      "SignalClose": 3412.5,
-      "Low20_Stop": 2885.6,
-      "Qty": 5
-    },
-    {
       "Symbol": "AEGISLOG",
-      "plan_date": "2026-12-30",
-      "SignalClose": 1618.6,
-      "Low20_Stop": 1272.9,
+      "plan_date": "2026-12-31",
+      "SignalClose": 1660.6,
+      "Low20_Stop": 1334.7,
       "Qty": 12
     },
     {
-      "Symbol": "SUNPHARMA",
-      "plan_date": "2026-12-30",
-      "SignalClose": 2206.2,
-      "Low20_Stop": 1872.4,
-      "Qty": 9
+      "Symbol": "JYOTICNC",
+      "plan_date": "2026-12-31",
+      "SignalClose": 1229.8,
+      "Low20_Stop": 1096.0,
+      "Qty": 16
     },
     {
-      "Symbol": "GROWW",
-      "plan_date": "2026-12-30",
-      "SignalClose": 253.88,
-      "Low20_Stop": 224.65,
-      "Qty": 78
+      "Symbol": "ENDURANCE",
+      "plan_date": "2026-12-31",
+      "SignalClose": 3148.6,
+      "Low20_Stop": 2487.0,
+      "Qty": 6
     },
     {
-      "Symbol": "BIOCON",
-      "plan_date": "2026-12-30",
-      "SignalClose": 448.4,
-      "Low20_Stop": 362.05,
-      "Qty": 44
-    },
-    {
-      "Symbol": "YESBANK",
-      "plan_date": "2026-12-30",
-      "SignalClose": 22.02,
-      "Low20_Stop": 17.04,
-      "Qty": 908
+      "Symbol": "TBOTEK",
+      "plan_date": "2026-12-31",
+      "SignalClose": 1660.6,
+      "Low20_Stop": 1456.1,
+      "Qty": 12
     }
   ],
-  "pending_sells": [
-    "CUPID"
+  "pending_sells": [],
+  "closed": [
+    {
+      "Symbol": "CUPID",
+      "EntryDate": "2026-12-11",
+      "EntryPx": 469.0,
+      "ExitDate": "2026-12-31",
+      "ExitPx": 292.0,
+      "Qty": 42,
+      "PnL_INR": -7513.9,
+      "Return_pct": -38.05,
+      "HoldDays": 20,
+      "ExitReason": "20D_LOW"
+    }
   ],
-  "closed": [],
   "equity": [
     {
       "date": "2026-12-10",
@@ -225,6 +187,13 @@
       "open_value": 84018.4,
       "equity": 94856.25,
       "bench_close": 23443.05
+    },
+    {
+      "date": "2026-12-31",
+      "cash": 9803.1,
+      "open_value": 85223.1,
+      "equity": 95026.2,
+      "bench_close": 23642.85
     }
   ]
 }
