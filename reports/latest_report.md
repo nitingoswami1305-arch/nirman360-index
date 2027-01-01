@@ -1,3 +1,7 @@
+# NIRMAN 360 Market Index (v4.0) — Market Closed
+
+- **As of:** 02-Jan-2027 02:44 IST | **Market:** Closed (Weekend/Holiday)
+
 # NIRMAN 360 Market Index Report (v4.0)
 - **As of:** 01-Jan-2027 02:21 IST | **Market:** Open | **Rule:** v4.0
 - **Raw:** 41/100 (based on 65/100 pillar points) (provisional) |**Smoothed (3-day):** suppressed | **Final:** suppressed | **Band:** suppressed | **Previous band:** None | **Exposure target:** suppressed
